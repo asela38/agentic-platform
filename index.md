@@ -27,12 +27,17 @@ LLM-maintained design wiki for an **Agentic Platform Control Plane** — Kuberne
 - [[emerging-agent-architectures-survey]] — single-vs-multi-agent; feedback/leadership; the actionable one.
 - [[agent-ai-horizons-survey]] — agent-foundation-model; grounding; action-boundary gating (broad/multimodal — selectively ingested).
 
+**Agent infrastructure (OS-framed — closest to the control plane)**
+- [[aios]] — LLM Agent Operating System; kernel modules (scheduler, context snapshot/restore, memory/storage/tool/access managers) map ~1:1 to control-plane internals.
+- [[memgpt]] — virtual-context management (memory hierarchy + paging); the durable-run-state reference design (#3).
+
 ## Concept map
 - **Control-plane core:** [[control-plane]] · [[data-plane]] · [[reconciliation-loop]] · [[desired-vs-actual-state]] · [[agent-coordination]] · [[agent-as-a-service]]
+- **Agent OS / runtime (AIOS · MemGPT):** [[agent-operating-system]] · [[llm-system-call]] · [[agent-scheduling]] · [[context-snapshot-restore]] · [[virtual-context-management]] · [[agent-access-control]]
 - **Distributed-systems primitives:** [[health-checks-heartbeats]] · [[leases-and-fencing]] · [[config-propagation]] · [[retry-backoff-jitter]]
 - **Agent anatomy:** [[agent-profile]] · [[agent-brain]] · [[agent-foundation-model]] · [[agent-memory]] · [[agent-planning]] · [[agent-action]] · [[tool-calling]] · [[multimodal-perception]] · [[capability-acquisition]]
 - **Agent behavior:** [[agent-lifecycle]] · [[agent-types]] · [[react-loop]] · [[state-graph]] · [[agent-feedback-loops]] · [[grounding-vs-hallucination]]
 - **Multi-agent & coordination:** [[single-vs-multi-agent]] · [[orchestration-vs-choreography]] · [[communication-topology]] · [[multi-agent-communication]] · [[agents-environment-interface]] · [[agent-society]]
 - **Safety, eval & governance:** [[guardrails]] · [[eval-harness]] · [[structured-output-contracts]] · [[self-correction-loop]] · [[hitl-hotl-hic]] · [[agent-observability]] · [[cascading-hallucination]]
 - **Entities — frameworks:** [[autogen]] · [[metagpt]] · [[camel]] · [[chatdev]] · [[crewai]] · [[langgraph]] · [[dylan]] · [[agentverse]]
-- **Entities — systems/benchmarks/tools:** [[voyager]] · [[reflexion]] · [[generative-agents]] · [[agent-benchmarks]] · [[kubernetes]] · [[pydantic]] · [[gemini]]
+- **Entities — systems/benchmarks/tools:** [[voyager]] · [[reflexion]] · [[generative-agents]] · [[letta]] · [[agent-benchmarks]] · [[kubernetes]] · [[pydantic]] · [[gemini]]

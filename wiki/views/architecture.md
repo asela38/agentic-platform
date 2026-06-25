@@ -5,7 +5,7 @@ created: 2026-06-25
 updated: 2026-06-25
 status: draft
 tags: [architecture, control-plane, kubernetes-analogy]
-sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey]
+sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt]
 ---
 
 # Architecture — Agentic Control Plane
@@ -61,6 +61,26 @@ Capabilities are acquired/evolved orthogonally ([[capability-acquisition]]). The
 - **Positioning:** the [[agent-as-a-service]] framing makes lifecycle + governance + **multi-tenancy/cost** (#4) first-class — the reason a control plane exists vs a bare framework ([[langgraph]] / [[autogen]] / [[crewai]]).
 
 > **Break still unowned by the literature:** transactional rollback/checkpoint (#1) and replay-determinism + tool-side-effect idempotency (#3) are *not* solved by any survey — they are the platform's net-new contribution.
+
+## The OS-kernel layer (AIOS + MemGPT) — the runtime *under* the control plane
+[[aios]] and [[memgpt]] are the most control-plane-relevant sources, but they're **operating systems, not control planes**: imperative request/response, no declarative desired-state, no reconciliation. The key structural insight: **adopt their mechanisms as the [[data-plane]] runtime; keep the declarative spec + [[reconciliation-loop]] layered on top.**
+
+AIOS kernel modules map almost 1:1 onto control-plane internals:
+
+| AIOS module | Concept | Reconciler use |
+|---|---|---|
+| Agent Scheduler (FIFO/RR + preemption) | [[agent-scheduling]] | fairness + cost throttling; suspend-not-kill |
+| Context Manager (snapshot/restore generation) | [[context-snapshot-restore]] | **checkpoint-resume** for mid-run failure (#1) + durability (#3) |
+| Memory + Storage Managers | [[agent-memory]] · [[virtual-context-management]] | durable run-state: event log + queryable store + checkpoint (#3) |
+| Tool Manager (validate + concurrency-limit) | [[tool-calling]] · [[guardrails]] | admission/validation + quota |
+| Access Manager (privilege groups + irreversible-op gate) | [[agent-access-control]] | RBAC + HITL gate → multi-tenancy (#4) |
+| LLM System Call (typed unit) | [[llm-system-call]] | the **chokepoint** to meter/throttle/authorize/observe |
+
+**Two newly-de-risked answers:**
+- **#1** now has a concrete mechanism: scheduler preemption + [[context-snapshot-restore]] = *suspend → snapshot → remediate → resume*, the agentic "compensate, don't restart."
+- **#3** has a reference shape from [[virtual-context-management]]: **recall = event log · archival = queryable state · working context = checkpoint** — and the context-overflow limit is solved by paging + recursive-summary eviction.
+
+**Still ours to build on top:** declarative spec/CRD + drift reconciliation; **immutable event-sourcing + idempotency keys + [[leases-and-fencing|fencing]]** under the (stochastic, destructive) memory mutations; **token/cost** budgeting (AIOS budgets compute/memory, not dollars); multi-agent coordination (#2); distributed liveness — AIOS is single-node.
 
 ## Open design questions
 See [[open-questions]] — the architecture's unknowns live there and drive the next ingests.
