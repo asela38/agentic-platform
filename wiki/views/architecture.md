@@ -5,7 +5,7 @@ created: 2026-06-25
 updated: 2026-06-25
 status: draft
 tags: [architecture, control-plane, kubernetes-analogy]
-sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt, toolformer, gorilla, toolllm]
+sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt, toolformer, gorilla, toolllm, react, reflexion-verbal-rl, chain-of-thought, tree-of-thoughts, generative-agents-simulacra, voyager-lifelong-agent, plan-and-solve, rewoo, autogen-multiagent-conversation, metagpt-sop, camel-roleplay, chatdev-software]
 ---
 
 # Architecture — Agentic Control Plane
@@ -94,6 +94,13 @@ Tool use at scale (Gorilla, ToolLLM) adds a control-plane object the surveys/OS 
 | grant a tool to an agent | [[tool-learning]] loss/utility admission test + [[agent-access-control]] | RBAC + admission |
 
 **Refines the analogy:** reconciliation toward desired state but with **deliberate path search** ([[decision-tree-reasoning]]) because the actuators (LLMs) are unreliable; the registry is a first-class **declared resource catalog**. **Sharpens #3:** external tools are **non-idempotent / temporally variable** → *store observations, don't re-call*; AST-canonicalized calls give a stable idempotency key.
+
+## Workflow definition — declarative SOP vs imperative conversation (multi-agent ingest)
+The multi-agent frameworks answer "how do you define an agent workflow?" two ways, and the platform's thesis sits on one side:
+- **[[standard-operating-procedure|SOP-as-spec]] (MetaGPT)** — a *declarative* workflow manifest (roles, ordering, output contracts) the system executes. **This is the agentic [[desired-vs-actual-state|desired-state]] spec** — the side the control plane builds on.
+- **[[conversation-programming]] (AutoGen)** — *imperative/emergent* control flow; explicitly *"no extra control plane."* The **anti-thesis** (risk R1) — tells you how agents talk, never an end-state to converge toward.
+
+So: a declarative **SOP/plan** is the input the [[reconciliation-loop]] drives toward; the frameworks ([[autogen]]/[[metagpt]]/[[crewai]]/[[langgraph]]) are **data-plane building blocks**, and the declarative-spec + reconciler is the platform's net-new layer. Coordination converges on **orchestrated control plane + choreographed pub/sub workers** (#2). Cost lever from [[rewoo|ReWOO]]: support a **plan-then-execute** mode (decouple reasoning from observation → ~64% fewer tokens) and expose [[tree-of-thoughts|search]] depth/breadth as budgeted knobs (#4).
 
 ## Open design questions
 See [[open-questions]] — the architecture's unknowns live there and drive the next ingests.

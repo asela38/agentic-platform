@@ -13,5 +13,6 @@ A multi-agent framework that encodes **Standard Operating Procedures (SOPs)** in
 The canonical example for two project-critical ideas: **structured outputs over free chat** ([[structured-output-contracts]]) and the **Shared Message Pool** as the most implementable choreography substrate ([[communication-topology]]). Also the source of the "ordered cooperation amplifies hallucination without cross-validation" warning ([[cascading-hallucination]]).
 
 ## Appears in
+- **Source paper:** [[metagpt-sop]]
 - [[llm-multi-agent-survey]] · [[rise-of-llm-agents-survey]] · [[emerging-agent-architectures-survey]]
-- [[communication-topology]] · [[structured-output-contracts]] · [[cascading-hallucination]]
+- [[communication-topology]] · [[structured-output-contracts]] · [[standard-operating-procedure]] · [[cascading-hallucination]]

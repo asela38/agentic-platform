@@ -13,5 +13,6 @@ A Communicative Agent Framework using **"inception prompting"** to keep role-pla
 The minimal viable MAS pattern — a two-role cooperative loop — informs the **thinnest POC** ([[open-questions]] #5). Demonstrates role specialization via [[agent-profile]].
 
 ## Appears in
+- **Source paper:** [[camel-roleplay]]
 - [[llm-multi-agent-survey]] · [[rise-of-llm-agents-survey]]
 - [[agent-profile]] · [[single-vs-multi-agent]]

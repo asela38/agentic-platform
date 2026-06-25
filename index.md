@@ -44,6 +44,16 @@ LLM-maintained design wiki for an **Agentic Platform Control Plane** — Kuberne
 - [[generative-agents-simulacra]] — the canonical memory-stream design (#3).
 - [[voyager-lifelong-agent]] — skill library as durable, transferable capability store.
 
+**Reasoning & planning**
+- [[plan-and-solve]] — plan-then-execute zero-shot prompting.
+- [[rewoo]] — decouple reasoning from observation → the token-cost lever (#4).
+
+**Multi-agent frameworks (prior art / data-plane building blocks)**
+- [[autogen-multiagent-conversation]] — conversable agents; conversation programming ("no control plane" anti-thesis).
+- [[metagpt-sop]] — SOP-as-declarative-spec + shared message pool.
+- [[camel-roleplay]] — role-play + inception prompting; the MAS failure taxonomy.
+- [[chatdev-software]] — chat-chain phased pipeline; communicative dehallucination.
+
 ## Concept map
 - **Control-plane core:** [[control-plane]] · [[data-plane]] · [[reconciliation-loop]] · [[desired-vs-actual-state]] · [[agent-coordination]] · [[agent-as-a-service]]
 - **Agent OS / runtime (AIOS · MemGPT):** [[agent-operating-system]] · [[llm-system-call]] · [[agent-scheduling]] · [[context-snapshot-restore]] · [[virtual-context-management]] · [[agent-access-control]]
@@ -51,7 +61,7 @@ LLM-maintained design wiki for an **Agentic Platform Control Plane** — Kuberne
 - **Agent anatomy:** [[agent-profile]] · [[agent-brain]] · [[agent-foundation-model]] · [[agent-memory]] · [[agent-planning]] · [[agent-action]] · [[multimodal-perception]] · [[capability-acquisition]]
 - **Tool plane:** [[tool-calling]] · [[tool-registry]] · [[tool-selection]] · [[tool-learning]] · [[api-hallucination]] · [[decision-tree-reasoning]]
 - **Agent behavior:** [[agent-lifecycle]] · [[agent-types]] · [[react-loop]] · [[state-graph]] · [[agent-feedback-loops]] · [[grounding-vs-hallucination]]
-- **Multi-agent & coordination:** [[single-vs-multi-agent]] · [[orchestration-vs-choreography]] · [[communication-topology]] · [[multi-agent-communication]] · [[agents-environment-interface]] · [[agent-society]]
+- **Multi-agent & coordination:** [[single-vs-multi-agent]] · [[orchestration-vs-choreography]] · [[communication-topology]] · [[multi-agent-communication]] · [[agent-coordination]] · [[standard-operating-procedure]] · [[conversation-programming]] · [[agents-environment-interface]] · [[agent-society]]
 - **Safety, eval & governance:** [[guardrails]] · [[eval-harness]] · [[structured-output-contracts]] · [[self-correction-loop]] · [[hitl-hotl-hic]] · [[agent-observability]] · [[cascading-hallucination]]
 - **Entities — frameworks:** [[autogen]] · [[metagpt]] · [[camel]] · [[chatdev]] · [[crewai]] · [[langgraph]] · [[dylan]] · [[agentverse]]
 - **Entities — systems/benchmarks/tools:** [[voyager]] · [[reflexion]] · [[generative-agents]] · [[letta]] · [[rapidapi]] · [[agent-benchmarks]] · [[kubernetes]] · [[pydantic]] · [[gemini]]

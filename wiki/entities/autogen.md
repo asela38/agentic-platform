@@ -13,5 +13,6 @@ A versatile multi-agent conversation framework: agents are programmed via natura
 A leading **prior-art** orchestration/choreography substrate to position against (risk R3, [[open-questions]]). Conversational pattern leans toward flexible [[communication-topology]]; useful reference for how the control plane might expose agent definitions.
 
 ## Appears in
+- **Source paper:** [[autogen-multiagent-conversation]]
 - [[llm-multi-agent-survey]]
-- [[communication-topology]] · [[orchestration-vs-choreography]] · [[crewai]] · [[langgraph]]
+- [[communication-topology]] · [[orchestration-vs-choreography]] · [[conversation-programming]] · [[crewai]] · [[langgraph]]
