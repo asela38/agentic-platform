@@ -18,7 +18,7 @@ _(Editable draft — refine with me in your first moves.)_ Today's agent systems
 Maintain the living K8s↔agentic mapping on `wiki/views/architecture.md`, and **always flag where the analogy BREAKS** — that is the real design surface (stochasticity, long-branching run-state, compensate-not-restart failure). The current mapping + break-points live in [[architecture]].
 
 ## Domain vocabulary (ontology)
-Organize synthesis around these; create a `wiki/concepts/<slug>.md` for each as it's used: control plane · data plane · reconciliation loop · desired-vs-actual state · agent lifecycle · orchestration vs choreography · state graph · guardrails · eval harness · structured-output contracts · HITL/HOTL/HIC · observability/tracing · multi-tenancy · token/cost budgeting.
+Organise synthesis around these; create a `wiki/concepts/<slug>.md` for each as it's used: control plane · data plane · reconciliation loop · desired-vs-actual state · agent lifecycle · orchestration vs choreography · state graph · guardrails · eval harness · structured-output contracts · HITL/HOTL/HIC · observability/tracing · multi-tenancy · token/cost budgeting.
 
 ## Constraints & non-goals
 - **Constraints:** _TODO (edit): target scale · deployment surface (K8s-native? standalone? cloud?) · language/runtime · latency budget._

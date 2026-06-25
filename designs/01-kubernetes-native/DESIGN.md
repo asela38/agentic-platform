@@ -11,11 +11,11 @@ tags: [design, control-plane, kubernetes]
 
 ## 1. Summary & design stance
 
-This design takes the [[architecture|control-plane analogy]] **literally**: the Agentic Platform *is* a Kubernetes-style [[control-plane]]. Operators do not imperatively drive agents; they **declare desired state** as `Agent`, `Workflow`, and `Tool` custom resources (CRDs), and a fleet of controllers continuously **reconciles** the actual run-state toward that spec. Agents run as pods on worker nodes; the control plane owns scheduling, admission, and lifecycle. It is the maximal-discipline answer in the design space — the deliberate opposite of a "no control plane" conversational stance.
+This design takes the [[architecture|control-plane analogy]] **literally**: the Agentic Platform *is* a Kubernetes-style [[control-plane]]. Operators do not drive agents; they declare the desired state as Agent, Workflow, and Tool custom resources (CRDs), and a fleet of controllers continuously reconciles the actual run state toward that spec. Agents run as pods on worker nodes; the control plane owns scheduling, admission, and lifecycle. It is the maximal-discipline answer in the design space — the deliberate opposite of a "no control plane" conversational stance.
 
 The stance rests on three load-bearing commitments. First, **[[desired-vs-actual-state|declarative desired state]] plus a [[reconciliation-loop]]**: every run is a convergence problem, not a script, so partial failures are *reconciled* rather than dropped. Second, **[[orchestration-vs-choreography|orchestration]]**: a single logical control plane owns scheduling and lifecycle, which buys auditability and predictability at the cost of a central dependency. Third, **durable, [[state-graph|event-sourced]] run-state with [[leases-and-fencing]]**, which is what makes idempotent replay and exactly-once side effects achievable under stochastic agent behaviour.
 
-The design is strongest where the source literature is weakest: governance, multi-tenancy, HA, and durable recovery. It is *worst* for a thinnest-POC ([[open-questions|#5]]) — it needs a cluster, CRDs, and operators before it does anything. It is therefore positioned as the **destination**, not the v0 (see [[0001-agent-os-kernel-for-thinnest-poc]] and §13).
+The design is strongest where the source literature is weakest: governance, multi-tenancy, HA, and durable recovery. It is *worse for a thinnest-POC ([[open-questions|#5]]) — it needs a cluster, CRDs, and operators before it does anything. It is therefore positioned as the **destination**, not the v0 (see [[0001-agent-os-kernel-for-thinnest-poc]] and §13).
 
 ## 2. Problem context, goals & non-goals
 
