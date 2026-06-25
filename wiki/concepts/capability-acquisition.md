@@ -18,5 +18,5 @@ How an agent *gains* task skills — an axis **orthogonal to architecture** (Wan
 Defines what "an agent improving over time" means — the lifecycle the control plane reconciles. A per-agent capability matrix (which modules/skills each implements) is a useful template for an **agent-capabilities spec/CRD**. Runtime dynamic generation of agents is a scaling lever tied to [[open-questions]] #4.
 
 ## Appears in
-- [[llm-autonomous-agents-survey]] · [[llm-multi-agent-survey]]
-- [[agent-lifecycle]] · [[agent-memory]] · [[voyager]]
+- [[llm-autonomous-agents-survey]] · [[llm-multi-agent-survey]] · [[toolformer]]
+- [[agent-lifecycle]] · [[agent-memory]] · [[tool-learning]] · [[voyager]]

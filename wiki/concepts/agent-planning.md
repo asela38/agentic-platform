@@ -19,5 +19,5 @@ The task-decomposition subsystem that turns a goal into a sequence (or graph) of
 "Planning with feedback" is the reconciliation-flavored variant: compare plan vs observed environment, re-plan on mismatch — structurally the [[reconciliation-loop]]. The control plane must supply **rich failure signals** (DEPS: detailed reasons, not just pass/fail) so the agent can re-plan ([[open-questions]] #1).
 
 ## Appears in
-- [[rise-of-llm-agents-survey]] · [[llm-autonomous-agents-survey]] · [[emerging-agent-architectures-survey]]
-- [[agent-brain]] · [[react-loop]] · [[self-correction-loop]] · [[state-graph]]
+- [[rise-of-llm-agents-survey]] · [[llm-autonomous-agents-survey]] · [[emerging-agent-architectures-survey]] · [[toolllm]]
+- [[agent-brain]] · [[react-loop]] · [[self-correction-loop]] · [[state-graph]] · [[decision-tree-reasoning]]

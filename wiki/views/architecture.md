@@ -5,7 +5,7 @@ created: 2026-06-25
 updated: 2026-06-25
 status: draft
 tags: [architecture, control-plane, kubernetes-analogy]
-sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt]
+sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt, toolformer, gorilla, toolllm]
 ---
 
 # Architecture — Agentic Control Plane
@@ -81,6 +81,19 @@ AIOS kernel modules map almost 1:1 onto control-plane internals:
 - **#3** has a reference shape from [[virtual-context-management]]: **recall = event log · archival = queryable state · working context = checkpoint** — and the context-overflow limit is solved by paging + recursive-summary eviction.
 
 **Still ours to build on top:** declarative spec/CRD + drift reconciliation; **immutable event-sourcing + idempotency keys + [[leases-and-fencing|fencing]]** under the (stochastic, destructive) memory mutations; **token/cost** budgeting (AIOS budgets compute/memory, not dollars); multi-agent coordination (#2); distributed liveness — AIOS is single-node.
+
+## The tool plane — a managed capability registry (tool-use ingest)
+Tool use at scale (Gorilla, ToolLLM) adds a control-plane object the surveys/OS papers didn't: a **[[tool-registry]]** — a versioned, structured catalog of tools/APIs the platform serves, the agentic analog of the API-server's resource registry.
+
+| Need | Mechanism | K8s analog |
+|---|---|---|
+| find the right tool at scale | [[tool-selection]] (retrieval/routing; never prompt-stuff the catalog) | scheduler picking from a node subset |
+| keep tool defs fresh as APIs change | [[config-propagation]] (test-time doc retrieval; no retrain) | informers/watch pushing config |
+| block calls to non-existent tools | [[api-hallucination]] check (registry membership / AST) — cheap, no LLM | admission webhook rejecting unknown kinds |
+| multi-step tool use without looping | [[decision-tree-reasoning|DFSDT]] (expand → evaluate → prune/backtrack) | reconcile with deliberate path search |
+| grant a tool to an agent | [[tool-learning]] loss/utility admission test + [[agent-access-control]] | RBAC + admission |
+
+**Refines the analogy:** reconciliation toward desired state but with **deliberate path search** ([[decision-tree-reasoning]]) because the actuators (LLMs) are unreliable; the registry is a first-class **declared resource catalog**. **Sharpens #3:** external tools are **non-idempotent / temporally variable** → *store observations, don't re-call*; AST-canonicalized calls give a stable idempotency key.
 
 ## Open design questions
 See [[open-questions]] — the architecture's unknowns live there and drive the next ingests.

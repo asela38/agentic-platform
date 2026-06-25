@@ -21,5 +21,5 @@ Guardrails are the agentic analog of K8s **admission webhooks** — the control 
 ## Appears in
 - [[understand-control-plane]]
 - [[understanding-ai-agents-and-workflows]]
-- [[eval-harness]] · [[structured-output-contracts]] · [[self-correction-loop]] · [[hitl-hotl-hic]]
-- [[architecture]]
+- [[eval-harness]] · [[structured-output-contracts]] · [[self-correction-loop]] · [[hitl-hotl-hic]] · [[api-hallucination]]
+- [[gorilla]] · [[architecture]]
