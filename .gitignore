@@ -3,3 +3,7 @@
 .DS_Store
 .obsidian/workspace*.json
 node_modules/
+
+# Downloaded paper binaries — large; reproducible via raw/papers/_download.py.
+# Tracked instead: raw/papers/INDEX.md (manifest) + _download.py (fetch script).
+raw/papers/**/*.pdf

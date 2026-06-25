@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Download curated agentic-platform papers from arXiv into themed subfolders,
+validating each arXiv id against the official API title."""
+import os, sys, time, urllib.request, xml.etree.ElementTree as ET
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+
+# category | slug | arxiv_id | expected (sanity keyword)
+PAPERS = [
+    # --- surveys: the ontology backbone ---
+    ("surveys", "rise-of-llm-agents-survey", "2309.07864", "rise and potential"),
+    ("surveys", "llm-autonomous-agents-survey", "2308.11432", "autonomous agents"),
+    ("surveys", "llm-multi-agent-survey", "2402.01680", "multi-agent"),
+    ("surveys", "emerging-agent-architectures", "2404.11584", "architectures"),
+    ("surveys", "agent-ai-horizons", "2401.03568", "agent ai"),
+    # --- foundations: the agent loop ---
+    ("foundations", "react", "2210.03629", "react"),
+    ("foundations", "reflexion", "2303.11366", "reflexion"),
+    ("foundations", "chain-of-thought", "2201.11903", "chain-of-thought"),
+    ("foundations", "tree-of-thoughts", "2305.10601", "tree of thoughts"),
+    ("foundations", "generative-agents", "2304.03442", "generative agents"),
+    ("foundations", "voyager", "2305.16291", "voyager"),
+    # --- reasoning & planning ---
+    ("reasoning-planning", "plan-and-solve", "2305.04091", "plan-and-solve"),
+    ("reasoning-planning", "rewoo", "2305.18323", "rewoo"),
+    # --- tool use / structured action ---
+    ("tool-use", "toolformer", "2302.04761", "toolformer"),
+    ("tool-use", "gorilla", "2305.15334", "gorilla"),
+    ("tool-use", "toolllm", "2307.16789", "toolllm"),
+    # --- memory & state ---
+    ("memory-state", "memgpt", "2310.08560", "memgpt"),
+    # --- multi-agent systems ---
+    ("multi-agent", "autogen", "2308.08155", "autogen"),
+    ("multi-agent", "metagpt", "2308.00352", "metagpt"),
+    ("multi-agent", "camel", "2303.17760", "camel"),
+    ("multi-agent", "chatdev", "2307.07924", "communicative agents"),
+    # --- agent infrastructure (control-plane adjacent) ---
+    ("agent-infrastructure", "aios-agent-operating-system", "2403.16971", "aios"),
+    # --- evaluation / benchmarks ---
+    ("evaluation", "agentbench", "2308.03688", "agentbench"),
+    ("evaluation", "gaia", "2311.12983", "gaia"),
+    ("evaluation", "swe-bench", "2310.06770", "swe-bench"),
+    # --- safety & guardrails ---
+    ("safety-guardrails", "nemo-guardrails", "2310.10501", "guardrails"),
+    ("safety-guardrails", "constitutional-ai", "2212.08073", "constitutional"),
+    # --- efficiency for agentic AI (user-flagged) ---
+    ("efficiency", "slm-future-of-agentic-ai", "2506.02153", "small language models"),
+]
+
+ATOM = "{http://www.w3.org/2005/Atom}"
+UA = {"User-Agent": "Mozilla/5.0 (agentic-platform paper fetch)"}
+
+def fetch(url, timeout=60):
+    req = urllib.request.Request(url, headers=UA)
+    return urllib.request.urlopen(req, timeout=timeout).read()
+
+def api_meta(arxiv_id):
+    """Return (title, authors, published) from arXiv API, or (None,...) on failure."""
+    try:
+        xml = fetch(f"https://export.arxiv.org/api/query?id_list={arxiv_id}", 40)
+        root = ET.fromstring(xml)
+        e = root.find(f"{ATOM}entry")
+        if e is None:
+            return None, None, None
+        title = " ".join(e.findtext(f"{ATOM}title", "").split())
+        authors = [a.findtext(f"{ATOM}name", "") for a in e.findall(f"{ATOM}author")]
+        pub = e.findtext(f"{ATOM}published", "")[:10]
+        return title, authors, pub
+    except Exception as ex:
+        return None, [f"<api error: {ex}>"], None
+
+rows = []
+for cat, slug, aid, kw in PAPERS:
+    d = os.path.join(BASE, cat)
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, f"{aid}-{slug}.pdf")
+    title, authors, pub = api_meta(aid)
+    time.sleep(0.8)  # be polite to arxiv API
+    status = "OK"
+    try:
+        data = fetch(f"https://arxiv.org/pdf/{aid}", 90)
+        if not data[:4] == b"%PDF":
+            status = "NOT_PDF"
+        elif len(data) < 15000:
+            status = "TOO_SMALL"
+        else:
+            with open(path, "wb") as f:
+                f.write(data)
+    except Exception as ex:
+        status = f"DL_FAIL:{ex}"
+    # title sanity check
+    tnote = ""
+    if title and kw.lower() not in title.lower():
+        tnote = "  ⚠TITLE-MISMATCH"
+    size = os.path.getsize(path) if os.path.exists(path) else 0
+    rows.append((cat, aid, slug, status, size, title or "<no api title>", authors or [], pub or "?", tnote))
+    print(f"[{status:10}] {cat}/{aid}-{slug}.pdf  {size//1024}KB  | {title or '?'}{tnote}")
+    time.sleep(0.6)
+
+# write INDEX.md manifest
+lines = ["# Agentic Platform — Research Paper Library\n",
+         "Downloaded into themed subfolders under `raw/papers/` as the source corpus for building the **agentic-AI-platform ontology** and the **control-plane** design. Each row links to the arXiv abstract page.\n",
+         f"_Generated by `_download.py`. {sum(1 for r in rows if r[3]=='OK')}/{len(rows)} PDFs fetched._\n"]
+cur = None
+for cat, aid, slug, status, size, title, authors, pub, tnote in rows:
+    if cat != cur:
+        lines.append(f"\n## {cat}\n")
+        cur = cat
+    al = ", ".join(authors[:3]) + (" et al." if len(authors) > 3 else "")
+    flag = "" if status == "OK" else f" **[{status}]**"
+    lines.append(f"- **{title}** ({pub}) — {al}. "
+                 f"[`{aid}`](https://arxiv.org/abs/{aid}) → `{cat}/{aid}-{slug}.pdf`{flag}{tnote}")
+with open(os.path.join(BASE, "INDEX.md"), "w") as f:
+    f.write("\n".join(lines) + "\n")
+
+ok = sum(1 for r in rows if r[3] == "OK")
+print(f"\n=== {ok}/{len(rows)} OK ===")
+bad = [r for r in rows if r[3] != "OK" or r[8]]
+if bad:
+    print("ATTENTION:")
+    for r in bad:
+        print(f"  {r[0]}/{r[1]}-{r[2]}: status={r[3]} {r[8]}")
