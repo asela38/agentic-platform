@@ -16,6 +16,9 @@ A large pretrained LLM/VLM **specialized into an agent** — via domain action-s
 ## Control-plane relevance
 Clean separation of concerns: the control plane manages **agent instances** (specialized model + action-space + memory + tools), not the base model — mirroring how K8s manages pods, not the kernel. "Agent tokens as a typed action-space subspace" is a useful mental model for [[structured-output-contracts]]. A smaller specialized model can be cheaper than a proprietary LLM — a cost lever for [[open-questions]] #4 (though not a tenancy mechanism).
 
+## A fleet, not a singleton
+[[slm-agentic-ai|Belcak et al.]] argue the foundation layer should be a **heterogeneous fleet** of specialist SLMs (sub-10B, 10–30× cheaper) by default, with LLMs invoked selectively — the control plane selects per step via [[model-routing]]. The "brain" reframes from one monolith into swappable model experts.
+
 ## Appears in
-- [[agent-ai-horizons-survey]] · [[rise-of-llm-agents-survey]]
-- [[agent-brain]] · [[structured-output-contracts]]
+- [[agent-ai-horizons-survey]] · [[rise-of-llm-agents-survey]] · [[slm-agentic-ai]]
+- [[agent-brain]] · [[structured-output-contracts]] · [[model-routing]]

@@ -54,6 +54,16 @@ LLM-maintained design wiki for an **Agentic Platform Control Plane** — Kuberne
 - [[camel-roleplay]] — role-play + inception prompting; the MAS failure taxonomy.
 - [[chatdev-software]] — chat-chain phased pipeline; communicative dehallucination.
 
+**Evaluation, safety & efficiency**
+- [[agentbench]] — multi-environment agent eval; the finish-reason taxonomy.
+- [[gaia]] — exact-match-over-golden-tasks (cheap robust harness).
+- [[swe-bench]] — execution/test-grounded verification (FAIL_TO_PASS + PASS_TO_PASS).
+- [[nemo-guardrails-programmable-rails]] — programmable runtime rails (Colang).
+- [[constitutional-ai]] — principles-as-policy; RLAIF / LLM-as-judge lineage.
+- [[slm-agentic-ai]] — model routing over a heterogeneous SLM/LLM fleet (#4).
+
+> **Corpus complete:** all 30 `raw/papers/` + 2 seed transcripts ingested (2026-06-25). Next milestone: **ADR-0001 — thinnest reconciler POC.**
+
 ## Concept map
 - **Control-plane core:** [[control-plane]] · [[data-plane]] · [[reconciliation-loop]] · [[desired-vs-actual-state]] · [[agent-coordination]] · [[agent-as-a-service]]
 - **Agent OS / runtime (AIOS · MemGPT):** [[agent-operating-system]] · [[llm-system-call]] · [[agent-scheduling]] · [[context-snapshot-restore]] · [[virtual-context-management]] · [[agent-access-control]]
@@ -63,5 +73,6 @@ LLM-maintained design wiki for an **Agentic Platform Control Plane** — Kuberne
 - **Agent behavior:** [[agent-lifecycle]] · [[agent-types]] · [[react-loop]] · [[state-graph]] · [[agent-feedback-loops]] · [[grounding-vs-hallucination]]
 - **Multi-agent & coordination:** [[single-vs-multi-agent]] · [[orchestration-vs-choreography]] · [[communication-topology]] · [[multi-agent-communication]] · [[agent-coordination]] · [[standard-operating-procedure]] · [[conversation-programming]] · [[agents-environment-interface]] · [[agent-society]]
 - **Safety, eval & governance:** [[guardrails]] · [[eval-harness]] · [[structured-output-contracts]] · [[self-correction-loop]] · [[hitl-hotl-hic]] · [[agent-observability]] · [[cascading-hallucination]]
+- **Cost & efficiency:** [[model-routing]] · [[agent-as-a-service]] · [[agent-scheduling]]
 - **Entities — frameworks:** [[autogen]] · [[metagpt]] · [[camel]] · [[chatdev]] · [[crewai]] · [[langgraph]] · [[dylan]] · [[agentverse]]
-- **Entities — systems/benchmarks/tools:** [[voyager]] · [[reflexion]] · [[generative-agents]] · [[letta]] · [[rapidapi]] · [[agent-benchmarks]] · [[kubernetes]] · [[pydantic]] · [[gemini]]
+- **Entities — systems/benchmarks/tools:** [[voyager]] · [[reflexion]] · [[generative-agents]] · [[letta]] · [[rapidapi]] · [[nemo-guardrails]] · [[agent-benchmarks]] · [[kubernetes]] · [[pydantic]] · [[gemini]]

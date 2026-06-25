@@ -5,7 +5,7 @@ created: 2026-06-25
 updated: 2026-06-25
 status: draft
 tags: [architecture, control-plane, kubernetes-analogy]
-sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt, toolformer, gorilla, toolllm, react, reflexion-verbal-rl, chain-of-thought, tree-of-thoughts, generative-agents-simulacra, voyager-lifelong-agent, plan-and-solve, rewoo, autogen-multiagent-conversation, metagpt-sop, camel-roleplay, chatdev-software]
+sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt, toolformer, gorilla, toolllm, react, reflexion-verbal-rl, chain-of-thought, tree-of-thoughts, generative-agents-simulacra, voyager-lifelong-agent, plan-and-solve, rewoo, autogen-multiagent-conversation, metagpt-sop, camel-roleplay, chatdev-software, agentbench, gaia, swe-bench, nemo-guardrails-programmable-rails, constitutional-ai, slm-agentic-ai]
 ---
 
 # Architecture — Agentic Control Plane
@@ -101,6 +101,13 @@ The multi-agent frameworks answer "how do you define an agent workflow?" two way
 - **[[conversation-programming]] (AutoGen)** — *imperative/emergent* control flow; explicitly *"no extra control plane."* The **anti-thesis** (risk R1) — tells you how agents talk, never an end-state to converge toward.
 
 So: a declarative **SOP/plan** is the input the [[reconciliation-loop]] drives toward; the frameworks ([[autogen]]/[[metagpt]]/[[crewai]]/[[langgraph]]) are **data-plane building blocks**, and the declarative-spec + reconciler is the platform's net-new layer. Coordination converges on **orchestrated control plane + choreographed pub/sub workers** (#2). Cost lever from [[rewoo|ReWOO]]: support a **plan-then-execute** mode (decouple reasoning from observation → ~64% fewer tokens) and expose [[tree-of-thoughts|search]] depth/breadth as budgeted knobs (#4).
+
+## Eval, guardrails & cost layers (evaluation + safety + efficiency ingest)
+- **[[eval-harness]] = the acceptance gate** with graded signal strength: exact-match over golden tasks ([[gaia]], cheap/robust) < execution/test-grounded ([[swe-bench]], strongest, with **PASS_TO_PASS** regression guard) < LLM-as-judge ([[constitutional-ai]] lineage, for open-ended; capability-dependent). Record a typed **finish-reason** per run ([[agentbench]]: Complete / Context-Limit / Invalid-Format / Invalid-Action / Task-Limit).
+- **[[guardrails]] = the runtime enforcement layer** (≈ admission webhooks): **programmable rails** ([[nemo-guardrails]]/Colang) are hot-reloadable inline per-turn policy ([[config-propagation]]) with deflect/abstain/remove verbs; **embedded rails** (Constitutional AI's constitution) = a declarative principles-as-policy spec fixed at training. Defense-in-depth (~3× cost for runtime rails).
+- **Cost = [[model-routing]]** (the structural #4 answer): route each step to the cheapest *capable* model over a heterogeneous SLM/LLM fleet (10–30× cheaper SLMs; 40–70% of calls replaceable). Extends the **scheduler** from "which agent/where" to **"which model"**, gated by capability SLOs from the eval-harness, with a retrainable router model.
+
+> **Corpus complete (2026-06-25):** all 30 papers in `raw/papers/` + 2 seed transcripts ingested. Every open question now has a working answer or concrete mechanism; the platform's net-new contributions are isolated (declarative spec + reconciliation; event-sourcing + idempotency + fencing under stochastic memory; token/cost budgeting). **Next: ADR-0001 — the thinnest reconciler POC.**
 
 ## Open design questions
 See [[open-questions]] — the architecture's unknowns live there and drive the next ingests.

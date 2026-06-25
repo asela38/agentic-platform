@@ -26,5 +26,6 @@ The evaluation benchmarks recurring across the surveys — the empirical substra
 - **APIBench** measures [[api-hallucination]] deterministically via AST sub-tree matching — a cheap pre-execution [[guardrails|guardrail]].
 
 ## Appears in
+- **Source papers:** [[agentbench]] · [[gaia]] · [[swe-bench]]
 - [[llm-autonomous-agents-survey]] · [[llm-multi-agent-survey]] · [[emerging-agent-architectures-survey]] · [[rise-of-llm-agents-survey]] · [[toolllm]] · [[gorilla]] · [[toolformer]]
 - [[eval-harness]] · [[agent-observability]] · [[api-hallucination]]

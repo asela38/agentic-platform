@@ -16,8 +16,8 @@ The dispatch policy over decomposed agent [[llm-system-call|syscalls]] across a 
 - Routing/placement can consider capability, cost, and latency (the "scheduler" row of [[architecture]]).
 
 ## Control-plane relevance
-The scheduler is where **fairness and cost budgeting** ([[open-questions]] #4) are enforced — fair RR keeps one tenant from starving others. Preemption + checkpoint is also a lever for **mid-run intervention** ([[open-questions]] #1): suspend a misbehaving run rather than kill it.
+The scheduler is where **fairness and cost budgeting** ([[open-questions]] #4) are enforced — fair RR keeps one tenant from starving others. Preemption + checkpoint is also a lever for **mid-run intervention** ([[open-questions]] #1): suspend a misbehaving run rather than kill it. Scheduling is also **which model** runs each step, not just where — see [[model-routing]] (route by capability/cost/latency over a heterogeneous SLM/LLM fleet).
 
 ## Appears in
 - [[aios]]
-- [[context-snapshot-restore]] · [[llm-system-call]] · [[agent-operating-system]] · [[agent-coordination]]
+- [[context-snapshot-restore]] · [[llm-system-call]] · [[agent-operating-system]] · [[agent-coordination]] · [[model-routing]]
