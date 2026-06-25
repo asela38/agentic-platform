@@ -7,6 +7,8 @@ LLM-maintained design wiki for an **Agentic Platform Control Plane** — Kuberne
 ## Start here
 - [[architecture]] — the load-bearing design view (K8s↔agentic mapping + break-points).
 - [[open-questions]] — design questions + risk register (drives the next ingests).
+- [[0001-agent-os-kernel-for-thinnest-poc]] — **ADR-0001 (Proposed)**: adopt the Agent-OS Kernel for the v0 thinnest reconciler POC.
+- `designs/` — three candidate architectures with C4 diagrams ([comparison](designs/README.md)).
 
 ## Sections
 - `wiki/sources/` — ingested papers / repos / docs / transcripts.
