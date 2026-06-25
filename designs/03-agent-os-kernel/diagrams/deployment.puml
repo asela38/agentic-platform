@@ -1,0 +1,32 @@
+@startuml D-deploy-kernel
+' Deployment — Design 3: Agent-OS Kernel (single node)
+!include <C4/C4_Deployment>
+
+title Deployment — Design 3: Agent-OS Kernel (single node / on-device)
+
+Deployment_Node(node, "Single Node", "laptop / edge box / VM", "One process host — no cluster, no broker; on-device capable") {
+  Deployment_Node(proc, "OS Process Space", "Python 3.x") {
+    Container(app, "Agent Application(s)", "Python + Kernel SDK", "Issues typed syscalls; never touches resources directly")
+    Container(sdk, "Kernel SDK + Adapters", "Python", "Redirects ReAct/AutoGen calls onto syscalls")
+    Container(kernel, "AIOS Kernel", "Python single process", "Dispatcher · Scheduler · Context · Memory · Storage · Tool · Access · Router · Rails")
+  }
+  Deployment_Node(disk, "Local Disk", "filesystem") {
+    ContainerDb(storage, "Storage Backend", "SQLite + sqlite-vec/chroma", "Append-only event log + archival vector store")
+  }
+}
+
+Deployment_Node(ext, "External Endpoints", "network / localhost") {
+  System_Ext(fleet, "Model Fleet (SLM + LLM)", "Local SLM default + cloud LLM on demand")
+  System_Ext(tools, "External Tools & APIs", "DBs / SaaS / vector stores")
+  System_Ext(obs, "Observability Backend", "Traces / metrics")
+}
+
+Rel(app, sdk, "Calls SDK")
+Rel(sdk, kernel, "Typed syscalls", "in-process / IPC")
+Rel(kernel, storage, "Event log + archival r/w", "driver")
+Rel(kernel, fleet, "Routed inference per syscall", "HTTPS / local")
+Rel(kernel, tools, "Validated tool calls", "HTTPS")
+Rel(kernel, obs, "Per-syscall telemetry", "OTLP")
+
+SHOW_LEGEND()
+@enduml

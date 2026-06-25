@@ -1,0 +1,34 @@
+@startuml S-happy-kernel
+' Happy-path run — Design 3: Agent-OS Kernel
+autonumber
+title Happy path — AgentSpec → ReAct loop → complete
+
+actor "Agent App" as App
+participant "Kernel SDK" as SDK
+participant "Syscall\nDispatcher" as Disp
+participant "Access\nManager" as Acc
+participant "Scheduler" as Sch
+participant "Model\nRouter" as Rtr
+participant "Tool\nManager" as Tool
+participant "Guardrail/\nEval Rails" as Rails
+participant "Storage\nManager" as Store
+
+App -> SDK: submit AgentSpec (profile + goal + tool grant + acceptance)
+SDK -> Disp: open run(run_id); llm syscall (reason)
+Disp -> Acc: authorize(privilege group, syscall)
+Acc --> Disp: allow
+Disp -> Sch: enqueue authorized syscall
+Sch -> Rtr: request model (LLM syscall)
+Rtr --> Sch: completion (SLM default core)
+Sch -> Rails: gate reasoning output
+Rails --> Disp: pass (well-formed)
+Disp -> Tool: tool syscall (order-status lookup)
+Tool -> Tool: registry-membership + arg validation
+Tool --> Disp: tool result
+Disp -> Rails: gate tool output (schema + hallucination)
+Rails --> Disp: pass
+Disp -> Store: append events (llm, tool, decision) to event log
+Store --> Disp: seq committed
+Disp --> SDK: finish-reason = Complete
+SDK --> App: result + acceptance score
+@enduml

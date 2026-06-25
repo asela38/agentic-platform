@@ -1,0 +1,22 @@
+@startuml S-replay-mesh
+title Idempotent Replay — redelivery after crash → dedup → no double effect
+
+autonumber
+queue BUS as "Message Pool\n(at-least-once)"
+participant SUB as "Subscriber\n(consumer group)"
+participant IDG as "Idempotency /\nDedup Guard"
+participant RL as "ReAct Loop"
+participant TC as "Tool Client"
+participant TOOL as "External Tool"
+
+BUS -> SUB : deliver ToolTaskRequested (key=evt-42)
+SUB -> IDG : check event key evt-42
+IDG -> RL : fresh → process
+RL -> TC : invoke tool
+TC -> TOOL : validated call (side-effect applied)
+note over SUB : worker crashes before offset commit
+BUS -> SUB : REDELIVER ToolTaskRequested (key=evt-42)
+SUB -> IDG : check event key evt-42
+IDG --> SUB : DUPLICATE → drop (already applied)
+SUB -> BUS : commit offset; continue from log
+@enduml

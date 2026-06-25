@@ -1,0 +1,21 @@
+@startuml S-fanout-mesh
+title Choreography Fan-out — one verified event → parallel role-profile workers
+
+autonumber
+participant RV as "Reviewer\nWorker"
+queue BUS as "Message Pool"
+database ES as "Event Store"
+participant BK as "Banking\nWorker"
+participant CO as "Collection\nWorker"
+
+RV -> BUS : publish AccountVerified (via guardrail)
+BUS -> ES : persist event
+par fan-out by role-profile
+  BUS -> BK : deliver AccountVerified
+  BK -> BUS : publish PaymentInitiated
+else
+  BUS -> CO : deliver AccountVerified
+  CO -> BUS : publish DunningScheduled
+end
+BUS -> ES : persist both downstream events
+@enduml

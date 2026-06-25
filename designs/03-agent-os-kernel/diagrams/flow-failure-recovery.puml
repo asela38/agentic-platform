@@ -1,0 +1,29 @@
+@startuml S-failure-kernel
+' Failure + self-correction + HITL — Design 3: Agent-OS Kernel
+autonumber
+title Failure recovery — rails → self-correct → HITL gate → resume
+
+participant "Syscall\nDispatcher" as Disp
+participant "Tool\nManager" as Tool
+participant "Guardrail/\nEval Rails" as Rails
+participant "Context\nManager" as Ctx
+participant "Model\nRouter" as Rtr
+participant "Access\nManager" as Acc
+actor "Human\nApprover" as Human
+
+Disp -> Tool: tool syscall (issue-refund)
+Tool --> Disp: tool output
+Disp -> Rails: gate output (schema / api-hallucination)
+Rails --> Disp: FAIL (invalid format)
+Rails -> Ctx: snapshot in-flight context
+Ctx --> Rails: checkpoint_id
+Rails -> Rtr: self-correct (re-prompt with error)
+Rtr --> Rails: corrected call
+Rails --> Disp: still FAIL on irreversible op
+Disp -> Acc: open HITL gate (irreversible: refund)
+Acc -> Human: request confirmation (console)
+Human --> Acc: approve
+Acc -> Ctx: restore(checkpoint_id)
+Ctx --> Disp: resume from snapshot
+Disp --> Disp: execute refund, append events
+@enduml

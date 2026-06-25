@@ -1,0 +1,23 @@
+@startuml S-reconcile-k8s
+title Reconcile Tick — watch → enqueue → diff → act → requeue
+
+autonumber
+database ST as "State Store\n(desired + actual)"
+participant INF as "Workflow Controller\n(informer/watch)"
+queue WQ as "Work Queue"
+participant LOOP as "Reconcile Loop"
+participant ACT as "Actuators\n(sched / admission / handlers)"
+
+ST -> INF : watch event (spec or run-state change)
+INF -> WQ : enqueue reconcile key (dedup)
+WQ -> LOOP : dequeue key
+LOOP -> ST : read desired vs actual (diff state-graph)
+alt converged
+  LOOP -> ST : no-op; record observedGeneration
+else drift / next step
+  LOOP -> ACT : act toward desired (one step)
+  ACT -> ST : append resulting event(s)
+  LOOP -> WQ : requeue key (rate-limited / backoff)
+end
+note over LOOP, WQ : steady-state tick — level-triggered, idempotent reconcile
+@enduml

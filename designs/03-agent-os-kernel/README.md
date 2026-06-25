@@ -4,6 +4,8 @@
 
 > Note the key tension from the ingest: AIOS/MemGPT are *operating systems* (imperative request/response), not *control planes* (declarative reconciliation). This design adopts their mechanisms as the runtime and keeps a thin declarative/reconcile layer above the syscall dispatcher (the `Guardrail/Eval Rails` + scheduler form the proto-reconciler).
 
+📖 **[Full design document → `DESIGN.md`](DESIGN.md)** — incl. an **Implementation blueprint (v0 POC)** mapping every module + flow to [[0001-agent-os-kernel-for-thinnest-poc|ADR-0001]]'s 6 acceptance criteria (syscall API sketch + event-log schema). Runtime flows (happy-path · failure-recovery · idempotent-replay · syscall-preemption) and extra diagrams in [`diagrams/`](diagrams/).
+
 ## Diagrams (C4)
 | Level | Source | Rendered |
 |---|---|---|

@@ -1,0 +1,37 @@
+@startuml S-failure-k8s
+title Failure Recovery — guardrail reject → self-correct → checkpoint → HITL / saga
+
+autonumber
+participant RT as "Agent Runtime"
+participant ADM as "Admission\nWebhook"
+participant REC as "Reconciler"
+participant SC as "Self-Correction\nHandler"
+participant CK as "Checkpoint/Resume\nCoordinator"
+participant SAGA as "Compensation/\nSaga Handler"
+participant HITL as "HITL Escalation\nController"
+actor HUM as "Human Approver"
+database ST as "State Store"
+
+RT -> ADM : submit tool call mid-run
+ADM --> RT : REJECT (guardrail / eval fail)
+RT -> ST : append StepRejected(reason)
+ST -> REC : watch → reconcile failure
+REC -> SC : route corrective re-prompt (attempt n)
+SC -> RT : re-dispatch corrected step
+RT -> ADM : resubmit
+ADM --> SC : still REJECT (n == N)
+
+alt recoverable → pause for human
+  SC -> CK : snapshot in-flight run-state
+  CK -> ST : append Checkpoint
+  SC -> HITL : escalate (package context as ticket)
+  HITL -> HUM : approval request (run paused)
+  HUM --> HITL : approve
+  HITL -> CK : resume from checkpoint
+  CK -> RT : restore + continue
+else unrecoverable → undo side effects
+  SC -> SAGA : escalate terminal failure
+  SAGA -> ST : append Compensation events (roll back)
+  SAGA --> REC : run reconciled to Compensated
+end
+@enduml

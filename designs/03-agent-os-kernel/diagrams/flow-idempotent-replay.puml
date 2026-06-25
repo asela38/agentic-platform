@@ -1,0 +1,30 @@
+@startuml S-replay-kernel
+' Idempotent replay after crash — Design 3: Agent-OS Kernel
+autonumber
+title Idempotent replay — crash mid side-effect → replay to checkpoint
+
+actor "Operator" as Op
+participant "AIOS Kernel" as Kernel
+participant "Storage\nManager" as Store
+participant "Tool\nManager" as Tool
+participant "External\nTool (refund)" as Ext
+database "Event Log\n(SQLite)" as Log
+
+== run crashes mid tool side-effect ==
+Kernel -> Tool: tool syscall (refund, idempotency_key=K)
+Tool -> Ext: POST refund (key=K)
+Ext --> Tool: 200 (side-effect applied)
+note over Kernel: kernel killed BEFORE result event persisted
+
+== restart ==
+Op -> Kernel: restart(run_id)
+Kernel -> Store: replay(run_id)
+Store -> Log: read events to last checkpoint
+Log --> Store: events[0..seq]
+Store --> Kernel: rebuilt run-state (refund pending)
+Kernel -> Tool: re-issue tool syscall (refund, idempotency_key=K)
+Tool -> Ext: POST refund (key=K)
+Ext --> Tool: 200 (deduplicated — no double effect)
+Tool --> Kernel: same result
+Kernel -> Store: append result event; resume
+@enduml

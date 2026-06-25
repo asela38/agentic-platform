@@ -1,0 +1,30 @@
+@startuml S-happy-k8s
+title Happy Path — apply spec → reconcile → run step → Complete
+
+autonumber
+actor Eng as "Platform Engineer"
+participant API as "API Server\n(CRDs)"
+database ST as "State Store\n(event log)"
+participant REC as "Reconciler\n(Reconcile Loop)"
+participant SCH as "Scheduler +\nModel Router"
+participant RT as "Agent Runtime\n(ReAct)"
+participant ADM as "Admission\nWebhook"
+participant EV as "Eval Harness"
+
+Eng -> API : apply AgentSpec / Workflow CR
+API -> ST : persist desired spec + append RunCreated
+API --> Eng : accepted (run pending)
+ST -> REC : watch event → enqueue reconcile key
+REC -> ST : read desired vs actual (diff)
+REC -> SCH : request step placement + model
+SCH -> RT : dispatch step (bound model)
+RT -> RT : reason → propose action (ReAct)
+RT -> ADM : submit tool call for validation
+ADM -> EV : defer acceptance to eval gate
+EV --> ADM : pass (golden / judge)
+ADM --> RT : admitted
+RT -> ST : append StepObservation event
+ST -> REC : watch → re-reconcile
+REC -> ST : actual == desired → append RunComplete
+REC --> Eng : run reconciled to Complete
+@enduml

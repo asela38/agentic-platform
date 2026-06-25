@@ -4,11 +4,13 @@ Three distinct architectures for the **Agentic Control Plane**, each grounded in
 
 Each design ships a full **C4** set (Context / Container / Component) as PlantUML, with rendered SVGs.
 
-| # | Design | One-liner |
-|---|---|---|
-| 1 | [Kubernetes-native Control Plane](01-kubernetes-native/) | Declarative CRDs + operator/reconciler; agents as pods. The literal K8s analogy. |
-| 2 | [Event-driven Choreographed Mesh](02-event-driven-mesh/) | Durable shared message pool; event-sourced state; choreographed workers + thin orchestrator. |
-| 3 | [Agent-OS Kernel](03-agent-os-kernel/) | Single-node AIOS/MemGPT-style kernel: syscalls, scheduler, context-snapshot, virtual memory, model routing. |
+| # | Design | One-liner | Docs |
+|---|---|---|---|
+| 1 | [Kubernetes-native Control Plane](01-kubernetes-native/) | Declarative CRDs + operator/reconciler; agents as pods. The literal K8s analogy. | [README](01-kubernetes-native/README.md) · [**DESIGN**](01-kubernetes-native/DESIGN.md) |
+| 2 | [Event-driven Choreographed Mesh](02-event-driven-mesh/) | Durable shared message pool; event-sourced state; choreographed workers + thin orchestrator. | [README](02-event-driven-mesh/README.md) · [**DESIGN**](02-event-driven-mesh/DESIGN.md) |
+| 3 | [Agent-OS Kernel](03-agent-os-kernel/) | Single-node AIOS/MemGPT-style kernel: syscalls, scheduler, context-snapshot, virtual memory, model routing. | [README](03-agent-os-kernel/README.md) · [**DESIGN**](03-agent-os-kernel/DESIGN.md) |
+
+Each design now ships an **elaborate `DESIGN.md`** (identical 14-section template — architecture walk-through, component catalogue, data/state model, runtime flows, failure modes, cross-cutting concerns, deployment, trade-offs, evolution, traceability; Design 3 adds an Implementation blueprint) plus an expanded diagram set: the C4 trio (Context/Container/Component) **+ a deployment diagram + four runtime sequence flows** per design.
 
 ## How they differ (the design axes)
 | Axis | 1 · K8s-native | 2 · Event mesh | 3 · Agent-OS kernel |

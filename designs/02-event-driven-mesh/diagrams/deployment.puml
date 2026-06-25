@@ -1,0 +1,60 @@
+@startuml D-deploy-mesh
+' C4 Deployment — Design 2: Event-driven Choreographed Mesh
+!include <C4/C4_Deployment>
+
+title Deployment — Design 2: Event-driven Choreographed Mesh
+
+Deployment_Node(brokernode, "Broker Cluster", "3+ nodes, quorum / replicated") {
+  ContainerQueue(bus, "Durable Shared Message Pool", "Kafka / NATS JetStream", "Append-only event backbone; per-tenant topics + partitions")
+  ContainerDb(estore, "Event Store", "Kafka log / Postgres", "Event-sourced run-state → replay, time-travel")
+}
+
+Deployment_Node(edge, "Admission Tier", "stateless, autoscaled") {
+  Container(admit, "Admission / SOP Intake", "Go", "Validates SOP, enforces quotas, emits seed goal event")
+}
+
+Deployment_Node(workerpool, "Worker-Pool Nodes", "autoscaled by consumer lag") {
+  Deployment_Node(podP, "Planner Pod", "consumer group") {
+    Container(workerA, "Planner Worker", "Python", "ReAct; decomposes goal")
+    Container(guardA, "Guardrail Sidecar", "Colang rails", "Validates outbound events")
+  }
+  Deployment_Node(podE, "Executor Pod", "consumer group") {
+    Container(workerB, "Executor Worker", "Python", "Validated tool calls")
+    Container(guardB, "Guardrail Sidecar", "Colang rails", "Validates outbound events")
+  }
+  Deployment_Node(podR, "Reviewer Pod", "consumer group") {
+    Container(workerC, "Reviewer/Critic Worker", "Python", "Debate/vote cross-check")
+    Container(guardC, "Guardrail Sidecar", "Colang rails", "Validates outbound events")
+  }
+}
+
+Deployment_Node(svcnode, "Platform Services", "stateless + stateful") {
+  Container(saga, "Saga / Compensation Coordinator", "Go", "Failure events → compensations + HITL")
+  Container(router, "Model Router", "Go", "Per-event model choice")
+  ContainerDb(memory, "Memory Service", "Vector DB + event log", "Tiered run memory")
+  ContainerDb(registry, "Tool Registry Service", "Postgres + vector index", "Versioned tool catalog")
+}
+
+Deployment_Node(ext, "External Estate", "outside cluster") {
+  System_Ext(llm, "Model Fleet", "SLM + LLM inference endpoints")
+  System_Ext(tools, "External Tools & APIs", "DBs, SaaS, vector stores")
+  System_Ext(obsbe, "Observability Backend", "Tempo / Grafana")
+}
+
+Rel(admit, bus, "Publishes seed goal event", "produce")
+Rel(bus, estore, "Persists all events", "log")
+Rel(workerA, bus, "Subscribe + publish", "consume/produce")
+Rel(workerB, bus, "Subscribe + publish", "consume/produce")
+Rel(workerC, bus, "Subscribe + publish", "consume/produce")
+Rel(saga, bus, "Consume failures; emit compensations", "consume/produce")
+
+Rel(workerA, router, "Inference request", "gRPC")
+Rel(workerC, router, "Inference request", "gRPC")
+Rel(router, llm, "Routed inference", "HTTPS")
+Rel(workerA, memory, "Read/write run-state", "gRPC")
+Rel(workerB, registry, "Select tools", "gRPC")
+Rel(workerB, tools, "Validated tool calls", "HTTPS")
+Rel(estore, obsbe, "Streams events as traces", "OTLP")
+
+SHOW_LEGEND()
+@enduml

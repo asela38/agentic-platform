@@ -1,0 +1,24 @@
+@startuml S-failure-mesh
+title Failure & Recovery — guardrail block → self-correct → saga + HITL
+
+autonumber
+participant PL as "Planner\nWorker"
+participant GI as "Guardrail\nInterceptor"
+participant RV as "Reviewer\n(debate)"
+queue BUS as "Message Pool"
+participant SC as "Saga\nCoordinator"
+actor Op as "Human Approver"
+
+PL -> GI : publish ResultProposed
+GI -> RV : cross-check (cascading-hallucination guard)
+RV --> GI : verdict = fail (unsupported claim)
+GI --> PL : delivery BLOCKED + error detail
+PL -> PL : self-correct (re-prompt with error)
+PL -> GI : republish corrected ResultProposed
+GI --> PL : still fail (budget exhausted)
+GI -> BUS : emit StepFailed (terminal)
+BUS -> SC : deliver StepFailed
+SC -> BUS : emit CompensationRequested + HITLRequested
+BUS -> Op : deliver HITLRequested
+Op -> BUS : publish ApprovalDecision
+@enduml

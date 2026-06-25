@@ -1,0 +1,30 @@
+@startuml S-replay-k8s
+title Idempotent Replay — runtime crash → lease fence → replay → no double side-effect
+
+autonumber
+participant RT1 as "Agent Runtime A\n(crashes)"
+participant LEASE as "Lease & Fencing\nManager"
+participant REC as "Reconciler"
+database ST as "State Store\n(event log)"
+participant RT2 as "Agent Runtime B\n(replacement)"
+participant TOOL as "External Tool\n(side-effecting)"
+
+RT1 -> ST : append StepStarted(idemKey=K, fence=F1)
+RT1 -> TOOL : begin side-effecting call (K)
+TOOL --> RT1 : ... (no commit recorded)
+note over RT1 : pod crashes mid-call
+LEASE -> LEASE : TTL lease F1 expires
+LEASE -> REC : lease lost → step orphaned
+REC -> ST : replay log → last checkpoint
+REC -> LEASE : acquire fresh lease (fence=F2 > F1)
+REC -> RT2 : re-dispatch step (idemKey=K, fence=F2)
+RT2 -> TOOL : retry call (K, F2)
+TOOL -> TOOL : idemKey K already applied?
+alt first effect committed
+  TOOL --> RT2 : return cached result (no re-execute)
+else effect never committed
+  TOOL --> RT2 : execute once, commit K
+end
+RT2 -> ST : append StepObservation (fence=F2)
+REC -> ST : run continues from event log
+@enduml

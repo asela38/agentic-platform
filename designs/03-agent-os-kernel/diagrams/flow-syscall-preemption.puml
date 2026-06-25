@@ -1,0 +1,29 @@
+@startuml S-preempt-kernel
+' Scheduler preemption of a shared model — Design 3: Agent-OS Kernel
+autonumber
+title Preemption — Round-Robin preempts shared model; snapshot/restore resumes
+
+participant "Agent A" as A
+participant "Agent B" as B
+participant "Scheduler" as Sch
+participant "Context\nManager" as Ctx
+participant "Model\nRouter" as Rtr
+participant "Model Fleet\n(shared core)" as Fleet
+
+A -> Sch: llm syscall (long generation)
+Sch -> Rtr: dispatch A
+Rtr -> Fleet: generate (A)
+B -> Sch: llm syscall (contends for same core)
+Sch -> Sch: RR time-slice expires for A
+Sch -> Ctx: snapshot A (partial generation)
+Ctx --> Sch: checkpoint_A
+Sch -> Rtr: dispatch B
+Rtr -> Fleet: generate (B)
+Fleet --> Sch: B complete
+Sch -> Ctx: restore(checkpoint_A)
+Ctx --> Sch: A context resumed
+Sch -> Rtr: resume A
+Rtr -> Fleet: continue generate (A)
+Fleet --> Sch: A complete
+note over Sch, Ctx: preemption requires resumability (snapshot/restore)
+@enduml

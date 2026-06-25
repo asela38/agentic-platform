@@ -1,0 +1,49 @@
+@startuml D-deploy-k8s
+' C4 Deployment — Design 1: Kubernetes-native Agentic Control Plane
+!include <C4/C4_Deployment>
+
+title Deployment — Design 1: Kubernetes-native Agentic Control Plane
+
+Deployment_Node(cluster, "Kubernetes Cluster", "managed / self-hosted") {
+
+  Deployment_Node(cp, "Control-Plane Nodes", "HA: 3x, leader-elected") {
+    Container(api, "API Server", "Go", "Agent/Workflow/Tool CRDs; authn/z front door")
+    Container(sched, "Scheduler + Model Router", "Go", "Step placement; per-step model choice")
+    Container(ctrl, "Controller-Manager", "Go", "Reconcile loops (leader-elected)")
+    Container(admission, "Guardrail Admission Webhook", "Go + Colang", "Inline per-action gate + HITL")
+    Container(eval, "Eval Harness", "Python", "Acceptance gates")
+    Container(registry, "Tool Registry", "Go + vector index", "Versioned tool catalog")
+  }
+
+  Deployment_Node(statenode, "State Store Tier", "quorum / replicated") {
+    ContainerDb(state, "State Store", "etcd / Postgres (event-sourced)", "Desired spec + actual run-state event log")
+  }
+
+  Deployment_Node(worker, "Worker Nodes", "autoscaled pool") {
+    Deployment_Node(podns, "Tenant Namespace", "RBAC + ResourceQuota") {
+      Container(runtime, "Agent Runtime", "Python pod", "ReAct loop; executes validated tool calls")
+    }
+    ContainerDb(memory, "Agent Memory Store", "Vector DB + event log", "working / recall / archival tiers")
+  }
+}
+
+Deployment_Node(ext, "External Estate", "outside cluster") {
+  System_Ext(llm, "Model Fleet", "SLM + LLM inference endpoints")
+  System_Ext(tools, "External Tools & APIs", "DBs, SaaS, vector stores")
+  System_Ext(obsbe, "Observability Backend", "Prometheus / Grafana / Tempo")
+}
+
+Rel(api, state, "Persists spec; appends events", "gRPC")
+Rel(ctrl, state, "Watch desired; r/w actual", "watch/gRPC")
+Rel(ctrl, sched, "Requests placement + model", "internal")
+Rel(sched, runtime, "Dispatches steps", "gRPC")
+Rel(runtime, admission, "Submits actions for validation", "gRPC")
+Rel(admission, eval, "Defers to eval gate", "gRPC")
+Rel(runtime, registry, "Resolves + selects tools", "gRPC")
+Rel(runtime, memory, "Reads/writes memory", "gRPC")
+Rel(sched, llm, "Inference (routed)", "HTTPS")
+Rel(runtime, tools, "Validated tool calls", "HTTPS")
+Rel(ctrl, obsbe, "Exports traces + events", "OTLP")
+
+SHOW_LEGEND()
+@enduml

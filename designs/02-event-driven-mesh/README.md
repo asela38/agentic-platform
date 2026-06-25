@@ -4,6 +4,8 @@
 
 > The scalable, decoupled end of the `orchestration-vs-choreography` axis — with the control-plane discipline pushed into the bus (event-sourcing) and inline interceptors (guardrails) rather than a central reconciler.
 
+📖 **[Full design document → `DESIGN.md`](DESIGN.md)** — architecture walk-through, component catalogue, event/state model, runtime flows (happy-path · failure-recovery · idempotent-replay · choreography-fanout), failure modes, cross-cutting concerns, deployment, trade-offs, traceability. Extra diagrams in [`diagrams/`](diagrams/).
+
 ## Diagrams (C4)
 | Level | Source | Rendered |
 |---|---|---|

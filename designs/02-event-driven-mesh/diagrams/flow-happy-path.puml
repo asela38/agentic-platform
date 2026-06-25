@@ -1,0 +1,26 @@
+@startuml S-happy-mesh
+title Happy Path — seed goal → plan → execute → review → result
+
+autonumber
+actor Author as "Workflow Author"
+participant ADM as "Admission /\nSOP Intake"
+queue BUS as "Message Pool\n(+ Guardrail)"
+database ES as "Event Store"
+participant PL as "Planner\nWorker"
+participant EX as "Executor\nWorker"
+participant RV as "Reviewer /\nEval Worker"
+
+Author -> ADM : submit SOP + seed goal
+ADM -> BUS : publish GoalAdmitted (via guardrail)
+BUS -> ES : persist event
+BUS -> PL : deliver GoalAdmitted (role-matched)
+PL -> BUS : publish ToolTaskRequested (via guardrail)
+BUS -> ES : persist event
+BUS -> EX : deliver ToolTaskRequested
+EX -> EX : call tool; produce observation
+EX -> BUS : publish ObservationProduced (via guardrail)
+BUS -> RV : deliver ObservationProduced
+RV -> BUS : publish EvalVerdict=pass / ResultReady
+BUS -> ES : persist events
+BUS --> Author : ResultReady (subscribed)
+@enduml

@@ -4,6 +4,8 @@
 
 > The "declarative SOP + reconciler" thesis at full strength — the opposite of AutoGen's [[conversation-programming]] "no control plane" stance.
 
+📖 **[Full design document → `DESIGN.md`](DESIGN.md)** — architecture walk-through, component catalogue, data/state model, runtime flows (happy-path · failure-recovery · idempotent-replay · reconcile-watch), failure modes, cross-cutting concerns, deployment, trade-offs, traceability. Extra diagrams in [`diagrams/`](diagrams/).
+
 ## Diagrams (C4)
 | Level | Source | Rendered |
 |---|---|---|
