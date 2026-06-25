@@ -5,6 +5,7 @@ created: 2026-06-25
 updated: 2026-06-25
 status: draft
 tags: [architecture, control-plane, kubernetes-analogy]
+sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey]
 ---
 
 # Architecture — Agentic Control Plane
@@ -37,6 +38,29 @@ The platform brings the Kubernetes control-plane discipline — *declarative des
 
 ## Reference primitives carried over from classic control planes
 The K8s analogy supplies a toolbox the agentic reconciler reuses: [[health-checks-heartbeats]] (liveness), [[leases-and-fencing]] (anti-split-brain / exactly-once), [[config-propagation]] (push + fail-safe TTL), [[retry-backoff-jitter]] (resilient delivery). The agent-specific additions are [[guardrails]], [[eval-harness]], [[structured-output-contracts]], and [[hitl-hotl-hic]]. Coordination style is [[orchestration-vs-choreography]] (#2).
+
+## The managed object — agent anatomy (from the survey ingest)
+The five surveys converge on a modular decomposition of the agent the control plane manages. This is the agentic equivalent of "what's inside a pod" — the thing a declarative spec configures and the reconciler drives:
+
+| Module | Role | Concept |
+|---|---|---|
+| Profile | declarative role/persona + access rights (the *spec*) | [[agent-profile]] |
+| Brain | LLM cognitive core (a specialized foundation model) | [[agent-brain]] · [[agent-foundation-model]] |
+| Memory | short-term (context) + long-term (vector/DB) durable state | [[agent-memory]] |
+| Planning | task decomposition; with/without feedback | [[agent-planning]] |
+| Action | effector — text / tools / (embodied); the side-effect surface | [[agent-action]] · [[tool-calling]] |
+| Perception | input/grounding (text now; multimodal later) | [[multimodal-perception]] · [[grounding-vs-hallucination]] |
+
+Capabilities are acquired/evolved orthogonally ([[capability-acquisition]]). The declarative **[[agent-profile]]** is the natural CRD/spec; [[agent-memory]] (esp. DB-backed) is the leading durable-run-state substrate (#3).
+
+## What the surveys add to the analogy
+- **Reinforced (loop level):** perceive→reason→act→feedback IS a reconciliation loop ([[agent-feedback-loops]]); [[llm-multi-agent-survey]] even badges its management layer with the **Kubernetes logo** and names **"Agents Orchestration"** ([[agent-coordination]]) as the discipline.
+- **Coordination has a vocabulary now:** four [[communication-topology|topologies]] map onto [[orchestration-vs-choreography]] — Centralized/Layered ≈ orchestration (favored, auditable, leader is faster+cheaper); Decentralized/Shared-Message-Pool ≈ choreography. Working answer (#2): orchestrated control plane + choreographed workers over a message pool.
+- **The control point is the [[agent-action|action boundary]]:** gate guardrails/eval/HITL *before* the next action side-effects the world (#1) — not just at final output.
+- **New break / risk:** [[cascading-hallucination]] + emergent behavior are invisible to per-agent checks → govern the communication graph; build system-level [[agent-observability]] (risk R4).
+- **Positioning:** the [[agent-as-a-service]] framing makes lifecycle + governance + **multi-tenancy/cost** (#4) first-class — the reason a control plane exists vs a bare framework ([[langgraph]] / [[autogen]] / [[crewai]]).
+
+> **Break still unowned by the literature:** transactional rollback/checkpoint (#1) and replay-determinism + tool-side-effect idempotency (#3) are *not* solved by any survey — they are the platform's net-new contribution.
 
 ## Open design questions
 See [[open-questions]] — the architecture's unknowns live there and drive the next ingests.

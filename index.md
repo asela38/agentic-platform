@@ -16,12 +16,23 @@ LLM-maintained design wiki for an **Agentic Platform Control Plane** — Kuberne
 - `wiki/views/` — architecture · data-state-model · failure-modes-and-recovery · competitive-positioning · roadmap.
 
 ## Sources (ingested)
+**Seed transcripts**
 - [[understand-control-plane]] — control/data-plane split, K8s reference model, building a control plane, agentic mapping.
 - [[understanding-ai-agents-and-workflows]] — agent loop, agent types, multi-agent workflows, managing stochasticity.
 
+**Surveys** (paper corpus in `raw/papers/`, manifest `raw/papers/INDEX.md`)
+- [[rise-of-llm-agents-survey]] — brain/perception/action; agent society; Agent-as-a-Service.
+- [[llm-autonomous-agents-survey]] — profile/memory/planning/action construction framework; memory as durable state.
+- [[llm-multi-agent-survey]] — communication topologies; "Agents Orchestration"; the #2 backbone.
+- [[emerging-agent-architectures-survey]] — single-vs-multi-agent; feedback/leadership; the actionable one.
+- [[agent-ai-horizons-survey]] — agent-foundation-model; grounding; action-boundary gating (broad/multimodal — selectively ingested).
+
 ## Concept map
-- **Control-plane core:** [[control-plane]] · [[data-plane]] · [[reconciliation-loop]] · [[desired-vs-actual-state]]
+- **Control-plane core:** [[control-plane]] · [[data-plane]] · [[reconciliation-loop]] · [[desired-vs-actual-state]] · [[agent-coordination]] · [[agent-as-a-service]]
 - **Distributed-systems primitives:** [[health-checks-heartbeats]] · [[leases-and-fencing]] · [[config-propagation]] · [[retry-backoff-jitter]]
-- **Agents:** [[agent-lifecycle]] · [[agent-types]] · [[react-loop]] · [[state-graph]] · [[orchestration-vs-choreography]]
-- **Safety & governance:** [[guardrails]] · [[eval-harness]] · [[structured-output-contracts]] · [[self-correction-loop]] · [[hitl-hotl-hic]]
-- **Entities:** [[kubernetes]] · [[pydantic]] · [[gemini]]
+- **Agent anatomy:** [[agent-profile]] · [[agent-brain]] · [[agent-foundation-model]] · [[agent-memory]] · [[agent-planning]] · [[agent-action]] · [[tool-calling]] · [[multimodal-perception]] · [[capability-acquisition]]
+- **Agent behavior:** [[agent-lifecycle]] · [[agent-types]] · [[react-loop]] · [[state-graph]] · [[agent-feedback-loops]] · [[grounding-vs-hallucination]]
+- **Multi-agent & coordination:** [[single-vs-multi-agent]] · [[orchestration-vs-choreography]] · [[communication-topology]] · [[multi-agent-communication]] · [[agents-environment-interface]] · [[agent-society]]
+- **Safety, eval & governance:** [[guardrails]] · [[eval-harness]] · [[structured-output-contracts]] · [[self-correction-loop]] · [[hitl-hotl-hic]] · [[agent-observability]] · [[cascading-hallucination]]
+- **Entities — frameworks:** [[autogen]] · [[metagpt]] · [[camel]] · [[chatdev]] · [[crewai]] · [[langgraph]] · [[dylan]] · [[agentverse]]
+- **Entities — systems/benchmarks/tools:** [[voyager]] · [[reflexion]] · [[generative-agents]] · [[agent-benchmarks]] · [[kubernetes]] · [[pydantic]] · [[gemini]]
