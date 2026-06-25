@@ -18,6 +18,9 @@ Multi-step agent reasoning structured as a **searchable tree** where the agent a
 ## Control-plane relevance
 A template for the **reconciler's planning + recovery** pattern: expand candidate [[agent-action|actions]], evaluate, and on a guardrail/eval failure **prune and backtrack to the last good node** rather than retry-in-place ([[open-questions]] #1). The tree **is durable run-state** — each node captures thought + action + real observation; snapshot/resume via [[context-snapshot-restore]] (#3). This is the K8s reconcile loop refined: convergence toward desired state, but with *deliberate path search* because the actuators (LLMs) are unreliable.
 
+## Lineage
+**[[tree-of-thoughts|Tree of Thoughts]]** (Yao et al. 2023) is the conceptual parent — generic propose/evaluate/search over a thought tree; **DFSDT** (ToolLLM) is the tool-calling-specialized DFS-with-backtracking instance. The control plane should treat "tree search over candidate plans/tool-calls with LM evaluation + backtracking" as **one shared reconciler capability**.
+
 ## Appears in
-- [[toolllm]]
+- [[toolllm]] · [[tree-of-thoughts]]
 - [[agent-planning]] · [[state-graph]] · [[self-correction-loop]] · [[react-loop]] · [[context-snapshot-restore]]

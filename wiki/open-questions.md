@@ -3,7 +3,7 @@ type: register
 created: 2026-06-25
 updated: 2026-06-25
 tags: [open-questions, risk-register]
-sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt, toolformer, gorilla, toolllm]
+sources_ingested: [understand-control-plane, understanding-ai-agents-and-workflows, rise-of-llm-agents-survey, llm-autonomous-agents-survey, llm-multi-agent-survey, emerging-agent-architectures-survey, agent-ai-horizons-survey, aios, memgpt, toolformer, gorilla, toolllm, react, reflexion-verbal-rl, chain-of-thought, tree-of-thoughts, generative-agents-simulacra, voyager-lifelong-agent]
 ---
 
 # Open Design Questions & Risk Register

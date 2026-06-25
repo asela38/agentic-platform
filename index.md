@@ -36,6 +36,14 @@ LLM-maintained design wiki for an **Agentic Platform Control Plane** — Kuberne
 - [[gorilla]] — tool registry + retrieval routing; API-hallucination as a deterministic guardrail.
 - [[toolllm]] — 16k-API registry + retriever; DFSDT decision-tree reasoning; ToolEval.
 
+**Foundations (the reasoning/acting/memory primitives)**
+- [[react]] — reason+act+observe loop (primary source for react-loop).
+- [[reflexion-verbal-rl]] — verbal self-reflection; evaluator-as-controller.
+- [[chain-of-thought]] — the reasoning primitive under planning/ReAct/ToT.
+- [[tree-of-thoughts]] — deliberate tree search + backtracking (parent of decision-tree-reasoning).
+- [[generative-agents-simulacra]] — the canonical memory-stream design (#3).
+- [[voyager-lifelong-agent]] — skill library as durable, transferable capability store.
+
 ## Concept map
 - **Control-plane core:** [[control-plane]] · [[data-plane]] · [[reconciliation-loop]] · [[desired-vs-actual-state]] · [[agent-coordination]] · [[agent-as-a-service]]
 - **Agent OS / runtime (AIOS · MemGPT):** [[agent-operating-system]] · [[llm-system-call]] · [[agent-scheduling]] · [[context-snapshot-restore]] · [[virtual-context-management]] · [[agent-access-control]]

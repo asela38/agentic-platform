@@ -24,5 +24,5 @@ The subsystem an agent uses to persist and recall experience. The **strongest ca
 - Treat **recall = event log, archival = queryable state, working context = checkpoint**. But both papers' state mutations are stochastic/destructive → layer immutable event-sourcing + idempotency keys underneath for real replay ([[state-graph]]).
 
 ## Appears in
-- [[rise-of-llm-agents-survey]] · [[llm-autonomous-agents-survey]] · [[emerging-agent-architectures-survey]] · [[memgpt]] · [[aios]]
+- [[rise-of-llm-agents-survey]] · [[llm-autonomous-agents-survey]] · [[emerging-agent-architectures-survey]] · [[memgpt]] · [[aios]] · [[generative-agents-simulacra]] · [[reflexion-verbal-rl]] · [[voyager-lifelong-agent]]
 - [[agent-brain]] · [[state-graph]] · [[desired-vs-actual-state]] · [[virtual-context-management]] · [[context-snapshot-restore]] · [[generative-agents]] · [[reflexion]] · [[letta]]

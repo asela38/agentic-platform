@@ -16,5 +16,6 @@ Customer asks "where's my order?" → agent calls the tracking API → sees a de
 Each ReAct step is an `act` that the control plane must gate ([[guardrails]]) and trace. The loop can run away (cost/latency) → needs budget caps + termination. Every step mutates the [[state-graph]], which is what makes agent run-state long and branching (vs a K8s pod) — see [[desired-vs-actual-state]] and [[open-questions]] #3.
 
 ## Appears in
-- [[understanding-ai-agents-and-workflows]]
+- **Primary source:** [[react]]
+- [[understanding-ai-agents-and-workflows]] · [[reflexion-verbal-rl]]
 - [[agent-lifecycle]] · [[agent-types]] · [[state-graph]]

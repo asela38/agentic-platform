@@ -13,5 +13,6 @@ An open-ended, lifelong-learning Minecraft agent with a **skill library** (execu
 The canonical reference for [[capability-acquisition]] via **experience accumulation** (a persistent, growing skill library = durable competence state) and for the [[agent-lifecycle]] of continual explore→learn→survive. Its iterative-prompt-with-feedback loop exemplifies [[self-correction-loop]] / [[agent-feedback-loops]].
 
 ## Appears in
+- **Source paper:** [[voyager-lifelong-agent]]
 - [[rise-of-llm-agents-survey]] · [[llm-autonomous-agents-survey]]
 - [[capability-acquisition]] · [[agent-lifecycle]] · [[agent-memory]]

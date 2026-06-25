@@ -13,5 +13,6 @@ The "interactive simulacra of human behavior" agents with a **memory stream** sc
 The canonical concrete design for [[agent-memory]] (the recency/relevance/importance retrieval formula and reflection) — the closest off-the-shelf durable-memory pattern, central to [[open-questions]] #3. Also a flagship [[agent-society]] simulation.
 
 ## Appears in
+- **Source paper:** [[generative-agents-simulacra]]
 - [[rise-of-llm-agents-survey]] · [[llm-autonomous-agents-survey]]
 - [[agent-memory]] · [[agent-society]]
