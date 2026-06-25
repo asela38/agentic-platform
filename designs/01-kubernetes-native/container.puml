@@ -1,0 +1,48 @@
+@startuml C2-kubernetes-native-container
+' C4 Level 2 — Containers
+' Design 1: Kubernetes-native Agentic Control Plane
+!include <C4/C4_Container>
+
+title Container — Design 1: Kubernetes-native Agentic Control Plane
+
+Person(dev, "Platform Engineer", "Applies Agent/Workflow CRDs")
+Person(operator, "Human Approver", "HITL approvals")
+
+System_Boundary(cp, "Agentic Control Plane (cluster)") {
+  Container(api, "API Server", "Go", "Exposes declarative Agent/Workflow/Tool CRDs; authn/z; the single front door (apiserver analog)")
+  ContainerDb(state, "State Store", "etcd / Postgres (event-sourced)", "Desired spec + actual run-state (state-graph) as an append-only event log → replay/idempotency")
+  Container(sched, "Scheduler + Model Router", "Go", "Binds workflow steps to agent runtimes; routes each step to cheapest capable model (SLM/LLM fleet)")
+  Container(reconciler, "Controller-Manager (Reconciler)", "Go", "Reconcile loops drive actual→desired: retry, self-correct, compensate, escalate (see Component view)")
+  Container(admission, "Guardrail Admission Webhook", "Go + Colang rails", "Inline per-action gate: schema/structured-output validation, policy/PII, hallucination check, HITL approval")
+  Container(eval, "Eval Harness", "Python", "Acceptance gates: exact-match golden tasks, execution/test-grounded, LLM-as-judge; gates model-routing")
+  ContainerDb(registry, "Tool Registry", "Postgres + vector index", "Versioned tool/API catalog; retrieval-based tool selection; freshness via config propagation")
+  Container(runtime, "Agent Runtime", "Python (per worker node)", "kubelet analog: runs the perceive→reason→act loop (ReAct); executes validated tool calls")
+  ContainerDb(memory, "Agent Memory Store", "Vector DB + event log", "Tiered durable memory (working/recall/archival); recency·relevance·importance retrieval")
+  Container(obs, "Observability / Tracing", "OTel collector", "Per-step thought/action/observation traces; finish-reason telemetry; system-level MAS tracing")
+}
+
+System_Ext(llm, "LLM / Model Providers", "SLM + LLM endpoints")
+System_Ext(tools, "External Tools & APIs", "DBs, SaaS, vector stores")
+System_Ext(obsbe, "Observability Backend", "Prometheus / Grafana / Tempo")
+
+Rel(dev, api, "Applies CRDs", "kubectl / HTTPS")
+Rel(operator, admission, "Approves / cancels HITL gate", "Web / API")
+
+Rel(api, state, "Persists desired spec; appends events", "gRPC")
+Rel(reconciler, state, "Watches desired; reads/writes actual (event-sourced)", "watch/gRPC")
+Rel(reconciler, sched, "Requests step placement + model", "internal")
+Rel(sched, runtime, "Dispatches steps; assigns model", "gRPC")
+Rel(runtime, admission, "Submits each action for validation", "gRPC")
+Rel(admission, eval, "Defers acceptance to eval gate", "gRPC")
+Rel(runtime, registry, "Resolves + selects tools", "gRPC")
+Rel(runtime, memory, "Reads/writes run-state + memory", "gRPC")
+Rel(reconciler, admission, "Reconciles guardrail/eval failures (self-correct/compensate)", "internal")
+
+Rel(sched, llm, "Inference (routed)", "HTTPS")
+Rel(runtime, tools, "Validated tool calls", "HTTPS")
+Rel(obs, obsbe, "Exports", "OTLP")
+Rel(runtime, obs, "Emits traces", "OTLP")
+Rel(reconciler, obs, "Emits run-state events", "OTLP")
+
+SHOW_LEGEND()
+@enduml

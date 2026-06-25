@@ -1,0 +1,39 @@
+@startuml C3-kubernetes-native-component
+' C4 Level 3 — Components of the Controller-Manager (Reconciler)
+' Design 1: Kubernetes-native Agentic Control Plane
+!include <C4/C4_Component>
+
+title Component — Reconciler (Controller-Manager) · Design 1: Kubernetes-native
+
+ContainerDb(state, "State Store", "etcd / Postgres (event-sourced)", "Desired spec + actual run-state")
+Container(sched, "Scheduler + Model Router", "Go", "Step placement + model choice")
+Container(runtime, "Agent Runtime", "Python", "perceive→reason→act")
+Container(admission, "Guardrail Admission Webhook", "Go + Colang", "Validation + HITL gate")
+Container(eval, "Eval Harness", "Python", "Acceptance gates")
+
+Container_Boundary(rec, "Controller-Manager (Reconciler)") {
+  Component(watch, "Workflow Controller", "informer/watch", "Watches Workflow/Agent CRs + run-state events; enqueues reconcile keys")
+  Component(loop, "Reconcile Loop", "control loop", "Diffs desired vs actual (state-graph); decides next action toward convergence")
+  Component(selfcorr, "Self-Correction Handler", "module", "On guardrail/eval failure: re-prompt with the error (bounded N) before escalating")
+  Component(saga, "Compensation / Saga Handler", "module", "On terminal failure: roll back / compensate side-effecting steps (not restart)")
+  Component(hitl, "HITL Escalation Controller", "module", "Pauses run, packages context as an approval ticket, resumes on response")
+  Component(lease, "Lease & Fencing Manager", "module", "TTL leases for exactly-once step execution; prevents split-brain / double tool-calls")
+  Component(retry, "Backoff + Jitter Retry", "module", "Resilient retries for transient failures (scheduler/tool/LLM)")
+  Component(checkpoint, "Checkpoint/Resume Coordinator", "module", "Snapshot/restore in-flight run-state for suspend-remediate-resume")
+}
+
+Rel(watch, loop, "Enqueues reconcile keys")
+Rel(loop, state, "Reads desired + actual; appends events", "gRPC")
+Rel(loop, sched, "Requests placement + model", "internal")
+Rel(loop, selfcorr, "Routes guardrail/eval failures")
+Rel(selfcorr, runtime, "Re-dispatches corrected step", "via scheduler")
+Rel(selfcorr, saga, "Escalates after N attempts")
+Rel(saga, hitl, "Escalates unrecoverable cases")
+Rel(loop, lease, "Acquires/renews step leases")
+Rel(loop, retry, "Wraps transient ops")
+Rel(loop, checkpoint, "Snapshots before risky actions")
+Rel(loop, eval, "Reconciles against eval-validated outputs", "gRPC")
+Rel(loop, admission, "Observes admission verdicts", "gRPC")
+
+SHOW_LEGEND()
+@enduml

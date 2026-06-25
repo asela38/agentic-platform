@@ -1,0 +1,55 @@
+@startuml C2-event-driven-mesh-container
+' C4 Level 2 — Containers
+' Design 2: Event-driven Choreographed Agent Mesh
+!include <C4/C4_Container>
+
+title Container — Design 2: Event-driven Choreographed Agent Mesh
+
+Person(dev, "Workflow Author", "Submits SOP + seed goal")
+Person(operator, "Human Approver", "HITL events")
+
+System_Boundary(mesh, "Agentic Platform (Choreographed Mesh)") {
+  Container(admit, "Admission / SOP Intake", "Go", "Validates the declarative SOP, enforces tenant quotas, emits the seed goal event (thin orchestrator)")
+  ContainerQueue(bus, "Durable Shared Message Pool", "Kafka / NATS JetStream", "Append-only event backbone; agents publish/subscribe by role-profile; the choreography substrate")
+  ContainerDb(estore, "Event Store", "Kafka log / Postgres", "Event-sourced run-state (state-graph) → replay, idempotency, time-travel")
+  Container(workerA, "Agent Worker: Planner/Researcher", "Python", "Subscribes by profile; runs ReAct; emits result events (see Component view)")
+  Container(workerB, "Agent Worker: Executor/Tool", "Python", "Subscribes to tool-task events; executes validated tool calls; publishes observations")
+  Container(workerC, "Agent Worker: Reviewer/Critic", "Python", "Debate/vote cross-check; emits eval verdicts (guards cascading hallucination)")
+  Container(guard, "Guardrail Interceptor", "sidecar + Colang rails", "Inline on the bus: validates every inter-agent message (schema/policy/hallucination) before delivery")
+  Container(eval, "Eval Service", "Python", "Acceptance gates on result events: exact-match / execution-grounded / LLM-as-judge")
+  ContainerDb(registry, "Tool Registry Service", "Postgres + vector index", "Versioned tool catalog + retrieval-based selection")
+  ContainerDb(memory, "Memory Service", "Vector DB + event log", "Per-run tiered memory; recall = the event log; archival = vector store")
+  Container(router, "Model Router", "Go", "Routes each event's inference to the cheapest capable model (SLM/LLM fleet)")
+  Container(saga, "Saga / Compensation Coordinator", "Go", "Listens for failure events; emits compensating actions; escalates to HITL")
+  Container(obs, "Observability", "OTel", "Builds traces directly from the event log; system-level MAS tracing")
+}
+
+System_Ext(llm, "LLM / Model Providers", "SLM + LLM endpoints")
+System_Ext(tools, "External Tools & APIs", "DBs, SaaS, vector stores")
+System_Ext(obsbe, "Observability Backend", "Tempo / Grafana")
+
+Rel(dev, admit, "SOP + seed goal", "HTTPS")
+Rel(operator, bus, "HITL approve/cancel events", "via API")
+Rel(admit, bus, "Publishes seed goal event", "produce")
+
+Rel(workerA, bus, "Subscribe + publish (via guardrail)", "consume/produce")
+Rel(workerB, bus, "Subscribe + publish (via guardrail)", "consume/produce")
+Rel(workerC, bus, "Subscribe + publish (via guardrail)", "consume/produce")
+Rel(guard, bus, "Validates messages in-band", "interceptor")
+Rel(bus, estore, "Persists all events", "log")
+Rel(saga, bus, "Consumes failures; emits compensations", "consume/produce")
+Rel(eval, bus, "Consumes results; emits verdicts", "consume/produce")
+
+Rel(workerA, registry, "Resolve + select tools", "gRPC")
+Rel(workerB, registry, "Resolve + select tools", "gRPC")
+Rel(workerA, memory, "Read/write run-state", "gRPC")
+Rel(workerB, memory, "Read/write run-state", "gRPC")
+Rel(workerA, router, "Inference request", "gRPC")
+Rel(workerC, router, "Inference request", "gRPC")
+Rel(router, llm, "Routed inference", "HTTPS")
+Rel(workerB, tools, "Validated tool calls", "HTTPS")
+Rel(obs, obsbe, "Exports", "OTLP")
+Rel(estore, obs, "Streams events", "OTLP")
+
+SHOW_LEGEND()
+@enduml

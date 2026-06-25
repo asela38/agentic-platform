@@ -1,0 +1,45 @@
+@startuml C3-event-driven-mesh-component
+' C4 Level 3 — Components of an Agent Worker
+' Design 2: Event-driven Choreographed Agent Mesh
+!include <C4/C4_Component>
+
+title Component — Agent Worker · Design 2: Event-driven Choreographed Mesh
+
+ContainerQueue(bus, "Durable Shared Message Pool", "Kafka / NATS", "Event backbone")
+Container(guard, "Guardrail Interceptor", "sidecar + Colang", "Validates messages")
+ContainerDb(registry, "Tool Registry Service", "Postgres + vector", "Tool catalog")
+ContainerDb(memory, "Memory Service", "Vector DB + event log", "Run-state")
+Container(router, "Model Router", "Go", "Model choice")
+System_Ext(tools, "External Tools & APIs", "DBs / SaaS")
+
+Container_Boundary(worker, "Agent Worker") {
+  Component(sub, "Subscriber", "consumer group", "Subscribes to events matching this agent's role-profile; pulls work")
+  Component(idem, "Idempotency / Dedup Guard", "module", "Drops already-processed event keys; ensures exactly-once effects on replay")
+  Component(react, "ReAct Loop", "module", "Interleaves reason→act→observe; bounded by step + token budget + loop detection")
+  Component(planner, "Planner", "module", "Decomposes the goal (plan-then-execute / decision-tree); chooses next tool")
+  Component(toolc, "Tool Client", "module", "Retrieval-based tool selection from the registry; executes validated calls")
+  Component(memc, "Memory Client", "module", "Reads/writes tiered memory; virtual-context paging on overflow")
+  Component(validator, "Structured-Output Validator", "module", "Enforces the output contract before publishing (schema + hallucination check)")
+  Component(selfcorr, "Self-Correction", "module", "On validation/eval failure: re-prompt with the error; backtrack on dead ends")
+  Component(pub, "Publisher", "producer", "Emits result/observation events (through the guardrail interceptor)")
+}
+
+Rel(sub, bus, "Consumes role-matched events", "consume")
+Rel(sub, idem, "Checks event key")
+Rel(idem, react, "Hands off fresh work")
+Rel(react, planner, "Requests next step")
+Rel(planner, router, "Inference (routed by cost)", "gRPC")
+Rel(react, toolc, "Invokes selected tool")
+Rel(toolc, registry, "Selects tool", "gRPC")
+Rel(toolc, tools, "Validated call", "HTTPS")
+Rel(react, memc, "Persists steps/observations")
+Rel(memc, memory, "Read/write", "gRPC")
+Rel(react, validator, "Validates candidate output")
+Rel(validator, selfcorr, "On failure")
+Rel(selfcorr, react, "Retry / backtrack")
+Rel(validator, pub, "On pass → publish")
+Rel(pub, guard, "Emits result event", "produce")
+Rel(guard, bus, "Delivers validated event")
+
+SHOW_LEGEND()
+@enduml

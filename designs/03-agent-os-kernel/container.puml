@@ -1,0 +1,35 @@
+@startuml C2-agent-os-kernel-container
+' C4 Level 2 — Containers
+' Design 3: Agent-OS Kernel (AIOS + MemGPT inspired)
+!include <C4/C4_Container>
+
+title Container — Design 3: Agent-OS Kernel
+
+Person(dev, "Agent Developer", "Builds agent apps")
+Person(operator, "Human Approver", "Irreversible-op gate")
+
+System_Boundary(plat, "Agent-OS Platform (single node)") {
+  Container(app, "Agent Application(s)", "Python + Kernel SDK", "User agents in the application layer; never touch resources directly — they issue typed LLM system calls")
+  Container(sdk, "Kernel SDK + Framework Adapters", "Python", "Redirects ReAct/Reflexion/AutoGen/MetaGPT calls onto kernel syscalls without changing agent code")
+  Container(kernel, "AIOS Kernel", "Rust/Go process", "Mediates all shared resources: scheduler, context snapshot/restore, memory, tools, access, routing (see Component view)")
+  ContainerDb(storage, "Storage Manager Backend", "SQLite/Postgres + vector DB", "Durable run-state: append-only event log (recall) + archival vector store; LRU-K eviction target")
+  Container(obs, "Observability", "OTel", "Per-syscall traces; finish-reason telemetry; the call logger that feeds the LLM→SLM conversion flywheel")
+}
+
+System_Ext(fleet, "Model Fleet (SLM + LLM)", "Local + cloud cores")
+System_Ext(tools, "External Tools & APIs", "DBs / SaaS / vector stores")
+System_Ext(obsbe, "Observability Backend", "Tempo / Grafana")
+
+Rel(dev, app, "Writes agent logic")
+Rel(app, sdk, "Calls SDK")
+Rel(sdk, kernel, "Issues typed system calls (LLM/memory/storage/tool)", "IPC")
+Rel(operator, kernel, "Approves irreversible-op gate", "console")
+
+Rel(kernel, storage, "Persists/evicts run-state + memory", "driver")
+Rel(kernel, fleet, "Routed inference per syscall", "HTTPS / local")
+Rel(kernel, tools, "Validated, concurrency-limited tool calls", "HTTPS")
+Rel(kernel, obs, "Emits per-syscall telemetry", "OTLP")
+Rel(obs, obsbe, "Exports", "OTLP")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,26 @@
+@startuml C1-event-driven-mesh-context
+' C4 Level 1 — System Context
+' Design 2: Event-driven Choreographed Agent Mesh
+!include <C4/C4_Context>
+
+title System Context — Design 2: Event-driven Choreographed Agent Mesh
+
+Person(dev, "Workflow Author", "Declares an SOP (roles, ordering, output contracts); publishes the seed goal")
+Person(operator, "Human Approver", "Reviews HITL events; approves high-risk steps")
+
+System(mesh, "Agentic Platform (Choreographed Mesh)", "Specialized agents react to events on a durable shared message pool; run-state is event-sourced; a thin orchestrator only admits goals + enforces global policy")
+
+System_Ext(llm, "LLM / Model Providers", "SLM + LLM endpoints (model-routed per event)")
+System_Ext(tools, "External Tools & APIs", "DBs, SaaS, vector stores")
+System_Ext(obs, "Observability Backend", "Trace / metrics / log backends")
+System_Ext(idp, "Identity Provider", "OIDC / per-tenant RBAC")
+
+Rel(dev, mesh, "Submits SOP + seed goal event", "API")
+Rel(operator, mesh, "Approves / cancels via HITL events", "Web / API")
+Rel(mesh, llm, "Inference (routed by capability/cost)", "HTTPS")
+Rel(mesh, tools, "Validated tool calls", "HTTPS")
+Rel(mesh, obs, "Streams the event log as traces", "OTLP")
+Rel(idp, mesh, "Authn / tenant identity", "OIDC")
+
+SHOW_LEGEND()
+@enduml

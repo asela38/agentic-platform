@@ -1,0 +1,24 @@
+@startuml C1-agent-os-kernel-context
+' C4 Level 1 — System Context
+' Design 3: Agent-OS Kernel (AIOS + MemGPT inspired)
+!include <C4/C4_Context>
+
+title System Context — Design 3: Agent-OS Kernel
+
+Person(dev, "Agent Developer", "Builds agent apps against the kernel SDK; declares agent profiles + tool grants")
+Person(operator, "Human Approver", "Confirms irreversible operations (delete/overwrite/spend)")
+
+System(aios, "Agent-OS Kernel", "A single-node 'operating system' for LLM agents: agents issue typed system calls; the kernel schedules, snapshots, budgets, and governs all shared LLM/tool/memory resources")
+
+System_Ext(fleet, "Model Fleet (SLM + LLM)", "Heterogeneous local + cloud model endpoints (the schedulable 'cores')")
+System_Ext(tools, "External Tools & APIs", "DBs, SaaS, vector stores")
+System_Ext(obs, "Observability Backend", "Traces / metrics")
+
+Rel(dev, aios, "Agent app issues LLM system calls (via SDK)", "in-process / IPC")
+Rel(operator, aios, "Approves irreversible-op gate", "console")
+Rel(aios, fleet, "Routed inference (per syscall, by capability/cost)", "HTTPS / local")
+Rel(aios, tools, "Validated, concurrency-limited tool calls", "HTTPS")
+Rel(aios, obs, "Per-syscall telemetry", "OTLP")
+
+SHOW_LEGEND()
+@enduml

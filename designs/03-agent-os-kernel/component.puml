@@ -1,0 +1,42 @@
+@startuml C3-agent-os-kernel-component
+' C4 Level 3 — Components of the AIOS Kernel
+' Design 3: Agent-OS Kernel (AIOS + MemGPT inspired)
+!include <C4/C4_Component>
+
+title Component — AIOS Kernel · Design 3: Agent-OS Kernel
+
+Container(sdk, "Kernel SDK + Adapters", "Python", "Issues typed syscalls")
+ContainerDb(storage, "Storage Backend", "SQLite/PG + vector DB", "Event log + archival")
+System_Ext(fleet, "Model Fleet (SLM + LLM)", "Cores")
+System_Ext(tools, "External Tools & APIs", "DBs / SaaS")
+Person(operator, "Human Approver", "Irreversible-op gate")
+
+Container_Boundary(kernel, "AIOS Kernel") {
+  Component(dispatch, "Syscall Dispatcher", "module", "Decomposes agent requests into typed, thread-bound syscalls (LLM/memory/storage/tool); the metering + authorization chokepoint")
+  Component(sched, "Agent Scheduler", "module", "FIFO/Round-Robin over syscalls; preemptive time-slicing of a shared model; fairness + token/cost budgets per tenant")
+  Component(ctx, "Context Manager", "module", "Snapshot/restore of in-flight generation → suspend→remediate→resume (checkpoint for stochastic runs)")
+  Component(mem, "Memory Manager", "module", "Tiered working/recall memory; virtual-context paging; warning/flush eviction + recursive summary")
+  Component(store, "Storage Manager", "module", "Persists evicted memory + the append-only event log to durable storage; replay source")
+  Component(toolm, "Tool Manager", "module", "Tool registry + retrieval-based selection; pre-execution arg validation; concurrency limits; hallucination (registry-membership) check")
+  Component(access, "Access Manager", "module", "Privilege-group RBAC; HITL confirmation gate for irreversible ops (delete/overwrite/spend)")
+  Component(router, "Model Router", "module", "Routes each LLM syscall to the cheapest capable core (SLM default, LLM on demand)")
+  Component(rails, "Guardrail / Eval Rails", "module + Colang", "Inline per-syscall structured-output + policy validation; acceptance gate (exact-match/execution/judge)")
+}
+
+Rel(sdk, dispatch, "Typed syscalls", "IPC")
+Rel(dispatch, access, "Authorize (privilege group + irreversible-op)")
+Rel(access, operator, "Requests confirmation", "console")
+Rel(dispatch, sched, "Enqueues authorized syscalls")
+Rel(sched, ctx, "Preempts/resumes long generations")
+Rel(sched, router, "Requests model for LLM syscalls")
+Rel(router, fleet, "Routed inference", "HTTPS")
+Rel(sched, rails, "Gates output before return")
+Rel(dispatch, mem, "memory syscalls")
+Rel(mem, store, "Evict/persist + page-in")
+Rel(store, storage, "Read/write event log + archival", "driver")
+Rel(dispatch, toolm, "tool syscalls")
+Rel(toolm, tools, "Validated call", "HTTPS")
+Rel(rails, ctx, "On failure: trigger snapshot + self-correct/backtrack")
+
+SHOW_LEGEND()
+@enduml

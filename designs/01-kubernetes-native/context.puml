@@ -1,0 +1,26 @@
+@startuml C1-kubernetes-native-context
+' C4 Level 1 — System Context
+' Design 1: Kubernetes-native Agentic Control Plane
+!include <C4/C4_Context>
+
+title System Context — Design 1: Kubernetes-native Agentic Control Plane
+
+Person(dev, "Platform Engineer", "Authors declarative Agent/Workflow specs (CRDs); operates the cluster")
+Person(operator, "Human Approver", "Reviews HITL gates; approves high-risk actions")
+
+System(acp, "Agentic Control Plane", "K8s-native control plane: declarative desired-state + continuous reconciliation for fleets of stochastic LLM agents")
+
+System_Ext(llm, "LLM / Model Providers", "Cloud + self-hosted SLM/LLM endpoints (the agent 'brain')")
+System_Ext(tools, "External Tools & APIs", "Databases, vector stores, SaaS APIs invoked as tool calls")
+System_Ext(obs, "Observability Backend", "Traces / metrics / logs (OTel, Prometheus, Grafana)")
+System_Ext(idp, "Identity Provider", "OIDC / RBAC for tenants and operators")
+
+Rel(dev, acp, "Applies Agent/Workflow CRDs", "kubectl / API")
+Rel(operator, acp, "Approves / cancels at HITL gates", "Web console / API")
+Rel(acp, llm, "Inference requests (routed by capability/cost)", "HTTPS")
+Rel(acp, tools, "Validated tool calls", "HTTPS / drivers")
+Rel(acp, obs, "Emits traces + run-state events", "OTLP")
+Rel(idp, acp, "Authn / tenant identity", "OIDC")
+
+SHOW_LEGEND()
+@enduml
